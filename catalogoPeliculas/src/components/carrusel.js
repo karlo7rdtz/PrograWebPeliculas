@@ -1,74 +1,306 @@
-const generos = [
-    { nombre: "THRILLER", imagen: "/imagenes/fondos/thrillerdif.jpg" },
-    { nombre: "ROMANCE", imagen: "/imagenes/fondos/romancedif.jpg" },
-    { nombre: "ANIMADA", imagen: "/imagenes/fondos/animadadif.jpg" },
-    { nombre: "COMEDIA", imagen: "/imagenes/fondos/comediadif.jpg" },
-    { nombre: "TERROR", imagen: "/imagenes/fondos/terrordif.jpg" },
-    { nombre: "ACCIÓN", imagen: "/imagenes/fondos/acciondif.jpg" },
-    { nombre: "SCI-FI", imagen: "/imagenes/fondos/scifidif.jpg" },
-    { nombre: "DRAMA", imagen: "/imagenes/fondos/dramadif.jpg" },
-    { nombre: "FANTASÍA", imagen: "/imagenes/fondos/fantasiadif.jpg" },
-    { nombre: "AVENTURA", imagen: "/imagenes/fondos/aventuradif.jpg" },
-    { nombre: "CRIMEN", imagen: "/imagenes/fondos/crimendif.jpg" }
+
+const generosBuscador = [
+    {
+        nombre: "Thriller",
+        imagen: "/imagenes/fondos/thrillerdif.jpg"
+    },
+    {
+        nombre: "Romance",
+        imagen: "/imagenes/fondos/romancedif.jpg"
+    },
+    {
+        nombre: "Animación",
+        imagen: "/imagenes/fondos/animadadif.jpg"
+    },
+    {
+        nombre: "Comedia",
+        imagen: "/imagenes/fondos/comediadif.jpg"
+    },
+    {
+        nombre: "Terror",
+        imagen: "/imagenes/fondos/terrordif.jpg"
+    },
+    {
+        nombre: "Acción",
+        imagen: "/imagenes/fondos/acciondif.jpg"
+    },
+    {
+        nombre: "Ciencia ficción",
+        imagen: "/imagenes/fondos/scifidif.jpg"
+    },
+    {
+        nombre: "Drama",
+        imagen: "/imagenes/fondos/dramadif.jpg"
+    },
+    {
+        nombre: "Fantasía",
+        imagen: "/imagenes/fondos/fantasiadif.jpg"
+    },
+    {
+        nombre: "Aventura",
+        imagen: "/imagenes/fondos/aventuradif.jpg"
+    },
+    {
+        nombre: "Crimen",
+        imagen: "/imagenes/fondos/crimendif.jpg"
+    }
 ];
 
-function rutaGenero(nombre) {
-    const equivalencias = {
-        "ANIMADA": "Animación",
-        "SCI-FI": "Ciencia ficción"
-    };
-    const valor = equivalencias[nombre] ||
-        nombre.charAt(0) + nombre.slice(1).toLowerCase();
-    return "/?genero=" + encodeURIComponent(valor);
-}
+(function iniciarCarruselGeneros() {
 
-function CarruselGeneros() {
-    
-    const [centro, setCentro] = React.useState(2);
-    const total = generos.length;
+    const contenedor = document.getElementById(
+        "bx-carrusel-generos"
+    );
 
-    function mover(pasos) {
-        setCentro(actual => (actual + pasos + total) % total);
+    if (!contenedor) {
+        return;
     }
 
-    const visibles = [-2, -1, 0, 1, 2].map(desfase => {
-        const indice = (centro + desfase + total) % total;
-        return { ...generos[indice], desfase, indice };
+    const indiceTexto = document.getElementById(
+        "bx-indice-genero"
+    );
+
+    const botonAnterior = document.getElementById(
+        "bx-anterior"
+    );
+
+    const botonSiguiente = document.getElementById(
+        "bx-siguiente"
+    );
+
+    let centro = 2;
+
+    const total = generosBuscador.length;
+
+    function distanciaCircular(indice) {
+
+        let diferencia = indice - centro;
+
+        if (diferencia > total / 2) {
+            diferencia -= total;
+        }
+
+        if (diferencia < -total / 2) {
+            diferencia += total;
+        }
+
+        return diferencia;
+    }
+
+
+    // =============================================
+    // CREAR LAS TARJETAS DE GÉNEROS
+    // =============================================
+
+    const tarjetas = generosBuscador.map(
+        (genero, indice) => {
+
+            const boton = document.createElement("button");
+
+            boton.type = "button";
+            boton.className = "bx-genero";
+            boton.dataset.indice = indice;
+
+            boton.setAttribute(
+                "aria-label",
+                `Seleccionar género ${genero.nombre}`
+            );
+
+            // NOMBRE DEL GÉNERO
+            const texto = document.createElement("span");
+
+            texto.textContent = genero.nombre;
+
+            boton.appendChild(texto);
+
+            // IMAGEN DE FONDO DEL GÉNERO
+            boton.style.backgroundImage = `
+                linear-gradient(
+                    90deg,
+                    rgba(20,10,30,0.30),
+                    rgba(20,10,30,0.72)
+                ),
+                url("${genero.imagen}")
+            `;
+
+            // SELECCIONAR AL HACER CLIC
+            boton.addEventListener("click", () => {
+
+                centro = indice;
+
+                actualizarCarrusel();
+
+            });
+
+            contenedor.appendChild(boton);
+
+            return boton;
+        }
+    );
+
+
+    // =============================================
+    // POSICIONES DEL CARRUSEL
+    // =============================================
+
+    const posiciones = {
+        "-2": "bx-pos-m2",
+        "-1": "bx-pos-m1",
+        "0": "bx-pos-centro",
+        "1": "bx-pos-p1",
+        "2": "bx-pos-p2"
+    };
+
+
+    // =============================================
+    // ACTUALIZAR TARJETAS
+    // =============================================
+
+    function actualizarCarrusel() {
+
+        tarjetas.forEach((tarjeta, indice) => {
+
+            const distancia = distanciaCircular(indice);
+
+            const visible = Math.abs(distancia) <= 2;
+
+            // ASIGNAR LA POSICIÓN VISUAL
+            if (visible) {
+
+                tarjeta.className =
+                    `bx-genero ${posiciones[distancia]}`;
+
+            } else {
+
+                tarjeta.className =
+                    "bx-genero bx-fuera";
+
+            }
+
+            // ACCESIBILIDAD
+            tarjeta.disabled = !visible;
+
+            tarjeta.tabIndex = visible ? 0 : -1;
+
+            tarjeta.setAttribute(
+                "aria-pressed",
+                String(distancia === 0)
+            );
+
+            tarjeta.setAttribute(
+                "aria-hidden",
+                String(!visible)
+            );
+
+        });
+
+
+        // =========================================
+        // ACTUALIZAR CONTADOR
+        // =========================================
+
+        indiceTexto.textContent = String(
+            centro + 1
+        ).padStart(2, "0");
+
+
+        // =========================================
+        // OBTENER EL GÉNERO CENTRAL
+        // =========================================
+
+        const generoSeleccionado =
+            generosBuscador[centro];
+
+        // GUARDAR EL GÉNERO EN EL CONTENEDOR
+        contenedor.dataset.genero =
+            generoSeleccionado.nombre;
+
+
+        // =========================================
+        // NOTIFICAR AL SISTEMA DE RECOMENDACIONES
+        // =========================================
+
+        window.dispatchEvent(
+            new CustomEvent("buscador:genero", {
+                detail: {
+                    genero: generoSeleccionado.nombre
+                }
+            })
+        );
+
+    }
+
+
+    // =============================================
+    // MOVER CARRUSEL
+    // =============================================
+
+    function moverCarrusel(pasos) {
+
+        centro = (
+            centro + pasos + total
+        ) % total;
+
+        actualizarCarrusel();
+
+    }
+
+
+    // =============================================
+    // BOTÓN ANTERIOR
+    // =============================================
+
+    botonAnterior.addEventListener("click", () => {
+
+        moverCarrusel(-1);
+
     });
 
-    return React.createElement(
-        "div", { className: "carrusel-generos" },
-        React.createElement("button", {
-            type: "button", className: "flecha-genero",
-            onClick: () => mover(-1), "aria-label": "Género anterior"
-        }, "❮"),
-        React.createElement(
-            "div", { className: "pista-generos", "aria-label": "Géneros cinematográficos" },
-            visibles.map(genero =>
-                React.createElement(
-                    "a", {
-                        href: rutaGenero(genero.nombre),
-                        className: "genero genero-pos-" + (genero.desfase + 2),
-                        key: genero.nombre,
-                        "aria-label": "Ver películas de " + genero.nombre
-                    },
-                    React.createElement("img", {
-                        src: genero.imagen, alt: "", loading: "lazy"
-                    }),
-                    React.createElement("span", null, genero.nombre)
-                )
-            )
-        ),
-        React.createElement("button", {
-            type: "button", className: "flecha-genero",
-            onClick: () => mover(1), "aria-label": "Género siguiente"
-        }, "❯")
-    );
-}
 
-const contenedorGeneros = document.getElementById("carrusel-generos");
-if (contenedorGeneros) {
-    ReactDOM.createRoot(contenedorGeneros).render(
-        React.createElement(CarruselGeneros)
-    );
-}
+    // =============================================
+    // BOTÓN SIGUIENTE
+    // =============================================
+
+    botonSiguiente.addEventListener("click", () => {
+
+        moverCarrusel(1);
+
+    });
+
+
+    // =============================================
+    // CONTROL CON TECLADO
+    // =============================================
+
+    contenedor.addEventListener("keydown", (evento) => {
+
+        if (evento.key === "ArrowUp") {
+
+            evento.preventDefault();
+
+            moverCarrusel(-1);
+
+            tarjetas[centro].focus();
+
+        }
+
+        if (evento.key === "ArrowDown") {
+
+            evento.preventDefault();
+
+            moverCarrusel(1);
+
+            tarjetas[centro].focus();
+
+        }
+
+    });
+
+
+    // =============================================
+    // MOSTRAR EL CARRUSEL INICIAL
+    // =============================================
+
+    actualizarCarrusel();
+
+})();

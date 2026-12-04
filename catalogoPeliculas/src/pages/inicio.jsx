@@ -59,7 +59,6 @@ function leerCalificaciones() {
   );
 }
 
-// ICONOS DEL MENÚ
 function Icono({ nombre }) {
   const dibujos = {
     inicio: (
@@ -105,7 +104,6 @@ function Icono({ nombre }) {
   );
 }
 
-// IMÁGENES DEL CATÁLOGO
 function Imagen({ src, alt, className = "" }) {
   const [fallo, setFallo] = useState(false);
 
@@ -135,7 +133,6 @@ function Imagen({ src, alt, className = "" }) {
   );
 }
 
-// CENTRAR TARJETAS DEL CARRUSEL
 function centrarTarjeta(carrusel, tarjeta, suave = true) {
   if (!carrusel || !tarjeta) return;
 
@@ -154,7 +151,7 @@ function centrarTarjeta(carrusel, tarjeta, suave = true) {
 }
 
 export default function Inicio() {
-  // PERFIL Y FILTROS DEL CATÁLOGO
+
   const [usuario, setUsuario] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem("perfilUsuario")) || {};
@@ -207,14 +204,12 @@ export default function Inicio() {
   const [calificaciones, setCalificaciones] =
     useState(leerCalificaciones);
 
-  // DETALLES Y ANIMACIÓN
   const [detalle, setDetalle] = useState(() => {
     const id = new URLSearchParams(window.location.search).get("pelicula");
     return catalogo.find((contenido) => contenido.id === id) ?? null;
   });
   const [animando, setAnimando] = useState(false);
 
-  // REFERENCIAS
   const carruselRef = useRef(null);
   const buscadorRef = useRef(null);
   const dialogoRef = useRef(null);
@@ -224,7 +219,6 @@ export default function Inicio() {
   const seleccionRef = useRef("shrek2");
   const bloqueoAperturaRef = useRef(false);
 
-  // FILTRAR LAS PELÍCULAS DEL CATÁLOGO
   const visibles = catalogo.filter((contenido) => {
     const coincideGenero =
       genero === "Todos" || contenido.generos.includes(genero);
@@ -251,7 +245,6 @@ export default function Inicio() {
     (contenido) => contenido.id === activa?.id
   );
 
-  // GUARDAR FAVORITOS
   useEffect(() => {
     try {
       localStorage.setItem(
@@ -259,11 +252,9 @@ export default function Inicio() {
         JSON.stringify(favoritos)
       );
     } catch {
-      // Los favoritos funcionan durante la sesión.
     }
   }, [favoritos]);
 
-  // GUARDAR MI LISTA
   useEffect(() => {
     try {
       localStorage.setItem(
@@ -271,11 +262,10 @@ export default function Inicio() {
         JSON.stringify(miLista)
       );
     } catch {
-      // Los cambios funcionan durante la sesión.
+
     }
   }, [miLista]);
 
-  // GUARDAR CALIFICACIONES
   useEffect(() => {
     try {
       localStorage.setItem(
@@ -283,11 +273,9 @@ export default function Inicio() {
         JSON.stringify(calificaciones)
       );
     } catch {
-      // Los cambios funcionan durante la sesión.
     }
   }, [calificaciones]);
 
-  // CENTRAR EL CARRUSEL
   useEffect(() => {
     const carrusel = carruselRef.current;
 
@@ -330,14 +318,12 @@ export default function Inicio() {
     };
   }, [firmaVisibles, vista]);
 
-  // ABRIR VENTANA DE DETALLES
   useEffect(() => {
     if (detalle && !dialogoRef.current?.open) {
       dialogoRef.current?.showModal();
     }
   }, [detalle]);
 
-  // LIMPIAR TAREAS PENDIENTES
   useEffect(() => {
     return () => {
       clearTimeout(temporizadorRef.current);
@@ -345,13 +331,11 @@ export default function Inicio() {
     };
   }, []);
 
-  // REGISTRAR SELECCIÓN
   function registrarSeleccion(id) {
     seleccionRef.current = id;
     setSeleccionado(id);
   }
 
-  // DETECTAR EL CARTEL CENTRAL
   function detectarCentro() {
     cancelAnimationFrame(cuadroRef.current);
 
@@ -388,7 +372,6 @@ export default function Inicio() {
     });
   }
 
-  // DESPLAZAR EL CARRUSEL
   function irAIndice(indice) {
     const carrusel = carruselRef.current;
     const tarjetas = carrusel?.querySelectorAll("[data-contenido]");
@@ -398,7 +381,6 @@ export default function Inicio() {
     }
   }
 
-  // NAVEGACIÓN CON TECLADO
   function manejarTeclado(evento) {
     let destino;
 
@@ -435,7 +417,6 @@ export default function Inicio() {
     tarjetas?.[indice]?.focus({ preventScroll: true });
   }
 
-  // CAMBIAR ENTRE PANTALLAS
   function cambiarVista(nuevaVista) {
     setVista(nuevaVista);
     setGenero("Todos");
@@ -443,7 +424,6 @@ export default function Inicio() {
     setBusqueda("");
   }
 
-  // AGREGAR O QUITAR FAVORITOS
   function alternarFavorito(id) {
     setFavoritos((actuales) =>
       actuales.includes(id)
@@ -452,7 +432,6 @@ export default function Inicio() {
     );
   }
 
-  // AGREGAR O QUITAR DE MI LISTA
   function alternarMiLista(id) {
     setMiLista((actuales) =>
       actuales.includes(id)
@@ -461,7 +440,6 @@ export default function Inicio() {
     );
   }
 
-  // CALIFICAR PELÍCULA
   function calificarContenido(id, valor) {
     setCalificaciones((actuales) => {
       const siguientes = { ...actuales };
@@ -486,7 +464,6 @@ export default function Inicio() {
     });
   }
 
-  // MOSTRAR DETALLES
   function abrirDetalle(contenido, boton) {
     if (bloqueoAperturaRef.current) return;
 
@@ -511,7 +488,6 @@ export default function Inicio() {
     }, 650);
   }
 
-  // CERRAR DETALLES
   function cerrarDetalle() {
     dialogoRef.current?.close();
   }
@@ -526,11 +502,9 @@ export default function Inicio() {
     }
   }
 
-  // INTERFAZ PRINCIPAL
   return (
     <div className="cine-app">
 
-      {/* MENÚ LATERAL */}
       <aside className="cine-menu">
         <div
           className="cine-usuario"
@@ -554,7 +528,6 @@ export default function Inicio() {
 
         <nav aria-label="Navegación principal">
 
-          {/* INICIO */}
           <button
             type="button"
             className={vista === "inicio" ? "menu-activo" : ""}
@@ -567,7 +540,6 @@ export default function Inicio() {
             Inicio
           </button>
 
-          {/* BUSCAR */}
           <button
             type="button"
             onClick={() => window.location.href = "/src/pages/buscador.html"}
@@ -578,7 +550,6 @@ export default function Inicio() {
             Buscar
           </button>
 
-          {/* FAVORITOS */}
           <button
             type="button"
             className={
@@ -593,7 +564,6 @@ export default function Inicio() {
             Favoritos
           </button>
 
-          {/* MI LISTA */}
           <button
             type="button"
             className={vista === "lista" ? "menu-activo" : ""}
@@ -976,8 +946,8 @@ export default function Inicio() {
             <div className="mini-brazo" />
 
             <div className="mini-cuerpo">
-              <span>CARGANDO</span>
-              <strong>ACCIÓN</strong>
+              <span className="mini-tornillo" />
+              <strong>CARGANDO</strong>
             </div>
           </div>
         </div>
