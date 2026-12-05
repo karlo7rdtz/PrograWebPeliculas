@@ -1,278 +1,402 @@
 
-<!DOCTYPE html>
+<!--<!DOCTYPE html>
 <html lang="es">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Explorar películas y series</title>
-
+    <title>Explorar películas</title>
     <link rel="stylesheet" href="../styles/tipografia.css">
     <link rel="stylesheet" href="../styles/buscador.css">
 </head>
 
 <body>
 
-    <div class="bx-app">
+    <main class="buscador">
 
-        <aside class="bx-sidebar">
+        <header class="encabezado">
 
-            <a
-                class="bx-avatar"
-                href="perfil.html"
-                aria-label="Abrir mi perfil"
-            >
+            <h1>EXPLORAR</h1>
+
+            <a href="perfil.html" class="perfil-usuario">
                 <img
-                    id="bx-foto"
                     src="/imagenes/perfiles/FotoPerfil.jpeg"
                     alt="Foto de perfil"
                 >
-
-                <span id="bx-nombre">Usuario</span>
             </a>
 
-            <nav class="bx-navegacion" aria-label="Navegación principal">
+        </header>
 
-                <a href="/" class="bx-nav-item">
-                    <span class="bx-icono">
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="m3 10 9-7 9 7v11H3Z"/>
-                            <path d="M9 21v-8h6v8"/>
-                        </svg>
-                    </span>
+        <section class="seccion-busqueda">
 
-                    <span class="bx-nav-texto">Inicio</span>
-                </a>
+            <form
+                class="barra-busqueda"
+                role="search"
+                action="/"
+                method="get"
+            >
 
-                <a
-                    href="buscador.html"
-                    class="bx-nav-item activo"
-                    aria-current="page"
+                <button type="submit" class="boton-buscar">
+                    &#128269;
+                </button>
+
+                <input
+                    type="search"
+                    name="busqueda"
+                    placeholder="¿Qué quieres ver hoy?"
+                    aria-label="Buscar películas"
                 >
-                    <span class="bx-icono">
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <circle cx="10.5" cy="10.5" r="6.5"/>
-                            <path d="m16 16 5 5"/>
-                        </svg>
-                    </span>
 
-                    <span class="bx-nav-texto">Buscar</span>
-                </a>
+            </form>
 
-                <a href="/?vista=favoritos" class="bx-nav-item">
-                    <span class="bx-icono">
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/>
-                        </svg>
-                    </span>
+        </section>
 
-                    <span class="bx-nav-texto">Favoritos</span>
-                </a>
+        <section class="seccion-generos">
 
-                <a href="/?vista=lista" class="bx-nav-item">
-                    <span class="bx-icono">
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M9 6h12M9 12h12M9 18h12"/>
-                            <path d="M3 6h1M3 12h1M3 18h1"/>
-                        </svg>
-                    </span>
+            <h2>Explora por género</h2>
+            <div class="linea"></div>
+            <div id="carrusel-generos"></div>
 
-                    <span class="bx-nav-texto">Mi lista</span>
-                </a>
+        </section>
 
-                <a href="/?vista=calificadas" class="bx-nav-item">
-                    <span class="bx-icono">
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="m12 2 3.1 6.4 7.1 1-5.1 5 .9 7.1-6-3.3-6 3.3.9-7.1-5.1-5 7.1-1Z"/>
-                        </svg>
-                    </span>
+        <section class="seccion-recomendaciones">
 
-                    <span class="bx-nav-texto">Calificadas</span>
-                </a>
+            <h2>Recomendaciones para ti</h2>
+            <div class="linea"></div>
 
-            </nav>
+            <div class="contenedor-recomendaciones"> 
 
-        </aside>
-
-        <main class="bx-principal">
-
-            <header class="bx-encabezado">
-
-                <div class="bx-presentacion">
-                    <p class="bx-etiqueta">
-                        CATÁLOGO DE PELÍCULAS Y SERIES
-                    </p>
-
-                    <h1>
-                        Explorar<span>.</span>
-                    </h1>
-                </div>
-
-                <!-- BARRA DE BÚSQUEDA -->
-                <form
-                    id="bx-formulario"
-                    class="bx-busqueda"
-                    role="search"
-                >
-                    <span class="bx-lupa" aria-hidden="true">
-                        &#9906;
-                    </span>
-
-                    <input
-                        id="bx-input"
-                        type="search"
-                        name="busqueda"
-                        placeholder="Buscar película, serie o género..."
-                        aria-label="Buscar película, serie o género"
-                        autocomplete="off"
+                 1. ACTIVIDAD PARANORMAL 
+                <a href="/?pelicula=actividad-paranormal" class="pelicula">
+                    <img
+                        src="/imagenes/posters/PosterActividadPar.jpg"
+                        alt="Actividad Paranormal"
                     >
-                </form>
+                </a>
 
-            </header>
+                 2. AVATAR 
+                <a href="/?pelicula=avatar-pelicula" class="pelicula">
+                    <img
+                        src="/imagenes/posters/PosterAvatar.jpg"
+                        alt="Avatar"
+                    >
+                </a>
 
+                 3. CARS 
+                <a href="/?pelicula=cars" class="pelicula">
+                    <img
+                        src="/imagenes/posters/PosterCars.jpg"
+                        alt="Cars"
+                    >
+                </a>
 
-            <!-- CONTENIDO DE EXPLORAR -->
-            <div class="bx-contenido">
+                 4. F1 
+                <a href="/?pelicula=f1" class="pelicula">
+                    <img
+                        src="/imagenes/posters/PosterF1.jpeg"
+                        alt="F1"
+                    >
+                </a>
 
-                <!-- PANEL DE GÉNEROS -->
-                <section
-                    class="bx-panel-generos"
-                    aria-label="Explorar géneros"
-                >
+                 5. INACTIVIDAD PARANORMAL 
+                <a href="/?pelicula=inactividad-paranormal" class="pelicula">
+                    <img
+                        src="/imagenes/posters/PosterInactividadPar.jpg"
+                        alt="Inactividad Paranormal"
+                    >
+                </a>
 
-                    <div class="bx-seccion-encabezado">
+                 6. INVINCIBLE 
+                <a href="/?pelicula=invincible" class="pelicula">
+                    <img
+                        src="/imagenes/posters/PosterInvincible.jpg"
+                        alt="Invincible"
+                    >
+                </a>
 
-                        <div>
-                            <p class="bx-etiqueta">
-                                SELECCIONAR CATEGORÍA
-                            </p>
+                 7. OBSESSION 
+                <a href="/?pelicula=obsession" class="pelicula">
+                    <img
+                        src="/imagenes/posters/PosterObsession.webp"
+                        alt="Obsession"
+                    >
+                </a>
 
-                            <h2>Géneros</h2>
-                        </div>
+                8. PADDINGTON 
+                <a href="/?pelicula=paddington" class="pelicula">
+                    <img
+                        src="/imagenes/posters/PosterPaddington.jpeg"
+                        alt="Paddington"
+                    >
+                </a>
 
-                    </div>
+                 9. REC 
+                <a href="/?pelicula=rec" class="pelicula">
+                    <img
+                        src="/imagenes/posters/PosterRec.jpeg"
+                        alt="REC"
+                    >
+                </a>
 
-                    <!-- CARRUSEL VERTICAL -->
-                    <div
-                        id="bx-carrusel-generos"
-                        class="bx-carrusel-generos"
-                        aria-label="Carrusel de géneros"
-                    ></div>
+                 10. SHREK 2 
+                <a href="/?pelicula=shrek2" class="pelicula">
+                    <img
+                        src="/imagenes/posters/PosterShrek2.webp"
+                        alt="Shrek 2"
+                    >
+                </a>
 
-                    <!-- CONTROLES -->
-                    <div class="bx-controles-generos">
-
-                        <button
-                            id="bx-anterior"
-                            type="button"
-                            aria-label="Género anterior"
-                        >
-                            &#8593;
-                        </button>
-
-                        <div class="bx-indicador">
-                            <strong id="bx-indice-genero">03</strong>
-                            <span>/ 11</span>
-                        </div>
-
-                        <button
-                            id="bx-siguiente"
-                            type="button"
-                            aria-label="Género siguiente"
-                        >
-                            &#8595;
-                        </button>
-
-                    </div>
-
-                </section>
-
-
-                <!-- PANEL DE RECOMENDACIONES -->
-                <section
-                    class="bx-panel-peliculas"
-                    aria-label="Películas recomendadas"
-                >
-
-                    <div class="bx-seccion-encabezado">
-
-                        <div>
-                            <p
-                                class="bx-etiqueta"
-                                id="bx-subtitulo"
-                            >
-                                RECOMENDACIONES POR GÉNERO
-                            </p>
-
-                            <h2 id="bx-titulo">
-                                Animación
-                            </h2>
-                        </div>
-
-                        <span
-                            class="bx-contador"
-                            id="bx-contador"
-                        >
-                            0 títulos
-                        </span>
-
-                    </div>
-
-                    <!-- LAS PELÍCULAS SE INSERTAN CON JAVASCRIPT -->
-                    <div
-                        id="bx-recomendaciones"
-                        class="bx-recomendaciones"
-                        aria-live="polite"
-                    ></div>
-
-                </section>
+                 11. SOUTH PARK 
+                <a href="/?pelicula=south-park" class="pelicula">
+                    <img
+                        src="/imagenes/posters/PosterSouthPark.jpg"
+                        alt="South Park"
+                    >
+                </a>
 
             </div>
 
-        </main>
+        </section>
 
-    </div>
+    </main>
 
-
-    <!-- CARRUSEL DE GÉNEROS -->
     <script
-        src="../components/carrusel.js"
-        defer
-    ></script>
-
-    <!-- RECOMENDACIONES DEL CATÁLOGO -->
-    <script
-        type="module"
-        src="../components/recomendaciones.js"
-    ></script>
-
-
-    <!-- INFORMACIÓN DEL PERFIL -->
-    <script>
-        try {
-            const perfilGuardado = JSON.parse(
-                localStorage.getItem("perfilUsuario") || "{}"
-            );
-
-            const foto = document.getElementById("bx-foto");
-            const nombre = document.getElementById("bx-nombre");
-
-            if (perfilGuardado.foto) {
-                foto.src = perfilGuardado.foto;
-            }
-
-            if (perfilGuardado.nombre) {
-                nombre.textContent = perfilGuardado.nombre;
-            }
-
-        } catch (error) {
-            console.warn(
-                "No se pudo cargar la información del perfil.",
-                error
-            );
-        }
+        crossorigin
+        src="https://unpkg.com/react@18/umd/react.production.min.js">
     </script>
 
+    <script
+        crossorigin
+        src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js">
+    </script>
+
+    <script src="../components/carrusel.js"></script>
+
+</body>
+</html> -->
+
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Explorar películas</title>
+
+  <link rel="stylesheet" href="../styles/tipografia.css">
+  <link rel="stylesheet" href="../styles/buscador.css">
+</head>
+
+<body>
+  <div class="bx-app">
+
+    
+<!-- MENÚ LATERAL -->
+<aside class="bx-sidebar">
+
+  <!-- PERFIL -->
+  <a
+    class="bx-avatar"
+    href="/src/pages/perfil.html"
+    aria-label="Abrir perfil"
+  >
+    <img
+      id="bx-foto"
+      src="/imagenes/perfiles/FotoPerfil.jpeg"
+      alt="Foto de perfil"
+    >
+    <span id="bx-nombre">Usuario</span>
+  </a>
+
+  <!-- NAVEGACIÓN -->
+  <nav class="bx-navegacion" aria-label="Navegación principal">
+
+    <!-- INICIO -->
+    <a href="/" class="bx-nav-item">
+      <span class="bx-icono">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m3 10 9-7 9 7v11H3Z"/>
+          <path d="M9 21v-8h6v8"/>
+        </svg>
+      </span>
+      <span class="bx-nav-texto">Inicio</span>
+    </a>
+
+    <!-- BUSCAR -->
+    <a
+      href="/src/pages/buscador.html"
+      class="bx-nav-item activo"
+      aria-current="page"
+    >
+      <span class="bx-icono">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="10.5" cy="10.5" r="6.5"/>
+          <path d="m16 16 5 5"/>
+        </svg>
+      </span>
+      <span class="bx-nav-texto">Buscar</span>
+    </a>
+
+    <!-- FAVORITOS -->
+    <a href="/?vista=favoritos" class="bx-nav-item">
+      <span class="bx-icono">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/>
+        </svg>
+      </span>
+      <span class="bx-nav-texto">Favoritos</span>
+    </a>
+
+    <!-- MI LISTA -->
+    <a href="/?vista=lista" class="bx-nav-item">
+      <span class="bx-icono">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9 6h12M9 12h12M9 18h12"/>
+          <path d="M3 6h1M3 12h1M3 18h1"/>
+        </svg>
+      </span>
+      <span class="bx-nav-texto">Mi lista</span>
+    </a>
+
+    <!-- CALIFICADAS -->
+    <a href="/?vista=calificadas" class="bx-nav-item">
+      <span class="bx-icono">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m12 2 3.1 6.4 7.1 1-5.1 5 .9 7.1-6-3.3-6 3.3.9-7.1-5.1-5 7.1-1Z"/>
+        </svg>
+      </span>
+      <span class="bx-nav-texto">Calificadas</span>
+    </a>
+
+    <!-- PERFILES -->
+    <a href="/?cambiarPerfil=1" class="bx-nav-item">
+      <span class="bx-icono">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>
+        </svg>
+      </span>
+      <span class="bx-nav-texto">Perfiles</span>
+    </a>
+    
+  </nav>
+
+</aside>
+
+
+    <main class="bx-principal">
+
+      <!-- ENCABEZADO Y BÚSQUEDA -->
+      <header class="bx-encabezado">
+        <div>
+          <p class="bx-etiqueta">CATÁLOGO DE PELÍCULAS Y SERIES</p>
+          <h1>Explorar<span>.</span></h1>
+        </div>
+
+        <form id="bx-formulario" class="bx-busqueda" role="search">
+          <span aria-hidden="true">⌕</span>
+
+          <input
+            id="bx-input"
+            type="search"
+            placeholder="Buscar película, serie o género..."
+            aria-label="Buscar películas"
+            autocomplete="off"
+          >
+        </form>
+      </header>
+
+      <div class="bx-contenido">
+
+        <!-- CARRUSEL DE GÉNEROS -->
+        <section class="bx-panel-generos" aria-labelledby="bx-generos-titulo">
+
+          <div class="bx-seccion-encabezado">
+            <div>
+              <p class="bx-etiqueta">SELECCIONAR CATEGORÍA</p>
+              <h2 id="bx-generos-titulo">Géneros</h2>
+            </div>
+          </div>
+
+          <div
+            id="bx-carrusel-generos"
+            class="bx-carrusel-generos"
+            aria-label="Carrusel de géneros"
+          ></div>
+
+          <div class="bx-controles-generos">
+            <button id="bx-anterior" type="button" aria-label="Género anterior">
+              ↑
+            </button>
+
+            <div class="bx-indicador">
+              <strong id="bx-indice-genero">03</strong>
+              <span>/ 11</span>
+            </div>
+
+            <button id="bx-siguiente" type="button" aria-label="Género siguiente">
+              ↓
+            </button>
+          </div>
+        </section>
+
+        <!-- RECOMENDACIONES DINÁMICAS -->
+        <section class="bx-panel-peliculas" aria-labelledby="bx-titulo">
+
+          <div class="bx-seccion-encabezado">
+            <div>
+              <p class="bx-etiqueta" id="bx-subtitulo">
+                RECOMENDACIONES POR GÉNERO
+              </p>
+
+              <h2 id="bx-titulo">Animación</h2>
+            </div>
+
+            <span class="bx-contador" id="bx-contador">
+              0 películas
+            </span>
+          </div>
+
+          <div id="bx-recomendaciones" class="bx-recomendaciones"></div>
+
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- CARRUSEL DE GÉNEROS -->
+  <script src="../components/carrusel.js" defer></script>
+
+  <!-- RECOMENDACIONES CON DATOS DEL CATÁLOGO -->
+  <script type="module" src="../components/recomendaciones.js"></script>
+
+ <!-- FOTO Y COLORIMETRÍA DEL PERFIL ACTIVO -->
+  <script type="module">
+    import { aplicarTemaCompleto } from "../data/temaGlobal.js";
+
+    try {
+      const perfil = JSON.parse(
+        localStorage.getItem("perfilUsuario") || "{}"
+      );
+
+      aplicarTemaCompleto(perfil.tema, perfil.esPremium);
+
+      const fotoEl = document.getElementById("bx-foto");
+      const nombreEl = document.getElementById("bx-nombre");
+
+      if (nombreEl && perfil.nombre) {
+        nombreEl.textContent = perfil.nombre;
+      }
+
+      if (fotoEl) {
+        fotoEl.src = perfil.esPremium
+          ? (perfil.foto || "/imagenes/perfiles/FotoPerfil.jpeg")
+          : "/imagenes/perfiles/perfil-defecto.jpg";
+      }
+    } catch {
+      aplicarTemaCompleto("morado-clasico", false);
+    }
+  </script>
 </body>
 </html>

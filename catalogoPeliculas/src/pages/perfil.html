@@ -45,6 +45,14 @@
 
     <script src="../components/perfil.js"></script>
 
+    <script type="module">
+    import { aplicarTemaCompleto } from "../data/temaGlobal.js";
+    try {
+      const perfil = JSON.parse(localStorage.getItem("perfilUsuario") || "{}");
+      aplicarTemaCompleto(perfil.tema, perfil.esPremium);
+    } catch {}
+    
+  </script>
 </body>
 
 </html>

@@ -1,6 +1,6 @@
-
 import { useEffect, useRef, useState } from "react";
 import { catalogo } from "../data/catalogo";
+import { aplicarTemaCompleto } from "../data/temaGlobal";
 import "../styles/inicio.css";
 import Favoritos from "./favoritos";
 
@@ -17,6 +17,33 @@ const generos = [
   ["Fantasía", "Fantasía", "general"],
   ["Aventura", "Aventura", "general"],
   ["Crimen", "Crimen", "general"],
+];
+
+const PERFILES_BASE = [
+  {
+    id: "perfil-principal",
+    nombre: "Usuario",
+    foto: "/imagenes/perfiles/perfil-defecto.jpg",
+    pelicula: "Fantastic Mr. Fox",
+    serie: "Avatar The Last Airbender",
+    esPremium: false,
+    tema: "morado-clasico",
+    imagenFavoritos: "/imagenes/perfiles/Favoritos.jpeg",
+    imagenLista: "/imagenes/perfiles/Lista.jpeg",
+    imagenResenas: "/imagenes/perfiles/Reseñas.jpeg",
+  },
+  {
+    id: "perfil-invitado",
+    nombre: "Cinéfilo VIP",
+    foto: "/imagenes/perfiles/FotoPerfil.jpeg",
+    pelicula: "Paprika",
+    serie: "Breaking Bad",
+    esPremium: true,
+    tema: "prusia-naranja",
+    imagenFavoritos: "/imagenes/perfiles/Favoritos.jpeg",
+    imagenLista: "/imagenes/perfiles/Lista.jpeg",
+    imagenResenas: "/imagenes/perfiles/Reseñas.jpeg",
+  },
 ];
 
 function normalizar(texto) {
@@ -36,7 +63,6 @@ function leerDatoGuardado(clave, valorInicial) {
 
 function leerListaGuardada(clave) {
   const datos = leerDatoGuardado(clave, []);
-
   return Array.isArray(datos)
     ? datos.filter((dato) => typeof dato === "string")
     : [];
@@ -44,19 +70,44 @@ function leerListaGuardada(clave) {
 
 function leerCalificaciones() {
   const datos = leerDatoGuardado("peliculas-calificaciones", {});
-
   if (!datos || typeof datos !== "object" || Array.isArray(datos)) {
     return {};
   }
-
   return Object.fromEntries(
     Object.entries(datos).filter(
-      ([, valor]) =>
-        Number.isInteger(valor) &&
-        valor >= 1 &&
-        valor <= 10
+      ([, valor]) => Number.isInteger(valor) && valor >= 1 && valor <= 10
     )
   );
+}
+
+// Garantiza que Gratuito tenga perfil-defecto.jpg y VIP tenga FotoPerfil.jpeg (la foca)
+function limpiarPerfil(p) {
+  if (!p.esPremium) {
+    return {
+      ...p,
+      foto: "/imagenes/perfiles/perfil-defecto.jpg",
+      tema: "morado-clasico",
+    };
+  }
+  const esFotoViejaGato =
+    !p.foto ||
+    p.foto.includes("Favoritos") ||
+    p.foto.includes("perfil-defecto");
+  return {
+    ...p,
+    foto: esFotoViejaGato ? "/imagenes/perfiles/FotoPerfil.jpeg" : p.foto,
+  };
+}
+
+function leerPerfiles() {
+  const guardados = leerDatoGuardado("perfilesUsuarios", null);
+  if (Array.isArray(guardados) && guardados.length > 0) {
+    const limpios = guardados.map(limpiarPerfil);
+    localStorage.setItem("perfilesUsuarios", JSON.stringify(limpios));
+    return limpios;
+  }
+  localStorage.setItem("perfilesUsuarios", JSON.stringify(PERFILES_BASE));
+  return PERFILES_BASE;
 }
 
 function Icono({ nombre }) {
@@ -67,25 +118,21 @@ function Icono({ nombre }) {
         <path d="M9 21v-8h6v8" />
       </>
     ),
-
     buscar: (
       <>
         <circle cx="10.5" cy="10.5" r="6.5" />
         <path d="m16 16 5 5" />
       </>
     ),
-
     lista: (
       <>
         <path d="M9 6h12M9 12h12M9 18h12" />
         <path d="M3 6h1M3 12h1M3 18h1" />
       </>
     ),
-
     corazon: (
       <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" />
     ),
-
     flecha: <path d="m9 5 7 7-7 7" />,
   };
 
@@ -94,7 +141,7 @@ function Icono({ nombre }) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.7"
+      strokeWidth="1.9"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
@@ -135,7 +182,6 @@ function Imagen({ src, alt, className = "" }) {
 
 function centrarTarjeta(carrusel, tarjeta, suave = true) {
   if (!carrusel || !tarjeta) return;
-
   const reducirMovimiento = window.matchMedia(
     "(prefers-reduced-motion: reduce)"
   ).matches;
@@ -145,30 +191,58 @@ function centrarTarjeta(carrusel, tarjeta, suave = true) {
       tarjeta.offsetLeft +
       tarjeta.offsetWidth / 2 -
       carrusel.clientWidth / 2,
-
     behavior: suave && !reducirMovimiento ? "smooth" : "auto",
   });
 }
 
 export default function Inicio() {
+  const parametros = new URLSearchParams(window.location.search);
+
+  const [perfiles, setPerfiles] = useState(leerPerfiles);
+  const [pantallaPerfiles, setPantallaPerfiles] = useState(() => {
+    if (parametros.get("cambiarPerfil") === "1") return true;
+    return !sessionStorage.getItem("sesionIniciada");
+  });
+  const [creandoPerfil, setCreandoPerfil] = useState(false);
+  const [nuevoNombre, setNuevoNombre] = useState("");
 
   const [usuario, setUsuario] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem("perfilUsuario")) || {};
-    } catch {
-      return {};
+    const activo = leerDatoGuardado("perfilUsuario", null);
+    if (activo && activo.nombre) {
+      const limpio = limpiarPerfil(activo);
+      localStorage.setItem("perfilUsuario", JSON.stringify(limpio));
+      return limpio;
     }
+    return leerPerfiles()[0];
   });
+
+  const [modalVip, setModalVip] = useState(() => parametros.get("vip") === "1");
+  const [planVip, setPlanVip] = useState("mensual");
+  const [tarjetaNombre, setTarjetaNombre] = useState("");
+  const [tarjetaNumero, setTarjetaNumero] = useState("");
+  const [tarjetaExp, setTarjetaExp] = useState("");
+  const [tarjetaCvv, setTarjetaCvv] = useState("");
+  const [errorVip, setErrorVip] = useState("");
+
+  const [temporadaActiva, setTemporadaActiva] = useState(1);
+  const [episodioReproduciendo, setEpisodioReproduciendo] = useState("");
+
+  useEffect(() => {
+    if (pantallaPerfiles) {
+      aplicarTemaCompleto("morado-clasico", false);
+    } else {
+      aplicarTemaCompleto(usuario.tema, usuario.esPremium);
+    }
+  }, [usuario.tema, usuario.esPremium, pantallaPerfiles]);
 
   useEffect(() => {
     function actualizarUsuario() {
-      try {
-        setUsuario(JSON.parse(localStorage.getItem("perfilUsuario")) || {});
-      } catch {
-        setUsuario({});
+      const actualizado = leerDatoGuardado("perfilUsuario", null);
+      if (actualizado && actualizado.nombre) {
+        setUsuario(limpiarPerfil(actualizado));
+        setPerfiles(leerPerfiles());
       }
     }
-
     window.addEventListener("pageshow", actualizarUsuario);
     window.addEventListener("storage", actualizarUsuario);
     return () => {
@@ -177,32 +251,94 @@ export default function Inicio() {
     };
   }, []);
 
-  const parametros = new URLSearchParams(window.location.search);
+  function seleccionarPerfil(perfilElegido) {
+    const limpio = limpiarPerfil(perfilElegido);
+    localStorage.setItem("perfilUsuario", JSON.stringify(limpio));
+    sessionStorage.setItem("sesionIniciada", "1");
+    setUsuario(limpio);
+    setPantallaPerfiles(false);
+    if (window.location.search.includes("cambiarPerfil")) {
+      window.history.replaceState({}, "", "/");
+    }
+  }
+
+  function crearNuevoPerfil(e) {
+    e.preventDefault();
+    const limpio = nuevoNombre.trim();
+    if (!limpio) return;
+    const creado = {
+      id: "perfil-" + Date.now(),
+      nombre: limpio,
+      foto: "/imagenes/perfiles/perfil-defecto.jpg",
+      pelicula: "Shrek 2",
+      serie: "Avatar The Last Airbender",
+      esPremium: false,
+      tema: "morado-clasico",
+      imagenFavoritos: "/imagenes/perfiles/Favoritos.jpeg",
+      imagenLista: "/imagenes/perfiles/Lista.jpeg",
+      imagenResenas: "/imagenes/perfiles/Reseñas.jpeg",
+    };
+    const actualizada = [...perfiles, creado];
+    setPerfiles(actualizada);
+    localStorage.setItem("perfilesUsuarios", JSON.stringify(actualizada));
+    setNuevoNombre("");
+    setCreandoPerfil(false);
+    seleccionarPerfil(creado);
+  }
+
+  function confirmarMembresia(e) {
+    e.preventDefault();
+    const digitos = tarjetaNumero.replace(/\s+/g, "");
+    if (tarjetaNombre.trim().length < 3) {
+      setErrorVip("Ingresa el nombre del titular de la tarjeta.");
+      return;
+    }
+    if (!/^\d{16}$/.test(digitos)) {
+      setErrorVip("El número de tarjeta debe tener 16 dígitos.");
+      return;
+    }
+    if (!/^\d{2}\/\d{2}$/.test(tarjetaExp.trim())) {
+      setErrorVip("Usa el formato MM/AA para el vencimiento.");
+      return;
+    }
+    if (!/^\d{3,4}$/.test(tarjetaCvv.trim())) {
+      setErrorVip("Ingresa un CVV válido de 3 o 4 dígitos.");
+      return;
+    }
+
+    const usuarioVip = {
+      ...usuario,
+      esPremium: true,
+      foto: "/imagenes/perfiles/FotoPerfil.jpeg",
+    };
+    const listaActualizada = perfiles.map((p) =>
+      p.id === usuarioVip.id ? usuarioVip : p
+    );
+
+    localStorage.setItem("perfilUsuario", JSON.stringify(usuarioVip));
+    localStorage.setItem("perfilesUsuarios", JSON.stringify(listaActualizada));
+    setUsuario(usuarioVip);
+    setPerfiles(listaActualizada);
+    setModalVip(false);
+    setErrorVip("");
+    if (window.location.search.includes("vip")) {
+      window.history.replaceState({}, "", "/");
+    }
+  }
+
   const [genero, setGenero] = useState(parametros.get("genero") || "Todos");
   const [tipo, setTipo] = useState("Todos");
   const [busqueda, setBusqueda] = useState(parametros.get("busqueda") || "");
-  const [vista, setVista] = useState(() => {
-    const parametros = new URLSearchParams(window.location.search);
-    const vistaSolicitada = parametros.get("vista");
-
-    if (["favoritos", "lista", "calificadas"].includes(vistaSolicitada)) {
-        return vistaSolicitada;
-    }
-
-    return "inicio";
-});
+  const [vista, setVista] = useState(parametros.get("vista") || "inicio");
   const [seleccionado, setSeleccionado] = useState("shrek2");
 
   const [favoritos, setFavoritos] = useState(() =>
     leerListaGuardada("peliculas-favoritas")
   );
-
   const [miLista, setMiLista] = useState(() =>
     leerListaGuardada("peliculas-mi-lista")
   );
-
-  const [calificaciones, setCalificaciones] =
-    useState(leerCalificaciones);
+  const [calificaciones, setCalificaciones] = useState(leerCalificaciones);
 
   const [detalle, setDetalle] = useState(() => {
     const id = new URLSearchParams(window.location.search).get("pelicula");
@@ -222,48 +358,28 @@ export default function Inicio() {
   const visibles = catalogo.filter((contenido) => {
     const coincideGenero =
       genero === "Todos" || contenido.generos.includes(genero);
-
-    const coincideTipo =
-      tipo === "Todos" || contenido.tipo === tipo;
-
-    const coincideBusqueda = normalizar(
-      contenido.titulo
-    ).includes(normalizar(busqueda.trim()));
-
+    const coincideTipo = tipo === "Todos" || contenido.tipo === tipo;
+    const coincideBusqueda = normalizar(contenido.titulo).includes(
+      normalizar(busqueda.trim())
+    );
     return coincideGenero && coincideTipo && coincideBusqueda;
   });
 
-  const firmaVisibles = visibles
-    .map((contenido) => contenido.id)
-    .join("|");
-
+  const firmaVisibles = visibles.map((c) => c.id).join("|");
   const activa =
-    visibles.find((contenido) => contenido.id === seleccionado) ??
-    visibles[0];
-
-  const indiceActivo = visibles.findIndex(
-    (contenido) => contenido.id === activa?.id
-  );
+    visibles.find((c) => c.id === seleccionado) ?? visibles[0];
+  const indiceActivo = visibles.findIndex((c) => c.id === activa?.id);
 
   useEffect(() => {
     try {
-      localStorage.setItem(
-        "peliculas-favoritas",
-        JSON.stringify(favoritos)
-      );
-    } catch {
-    }
+      localStorage.setItem("peliculas-favoritas", JSON.stringify(favoritos));
+    } catch {}
   }, [favoritos]);
 
   useEffect(() => {
     try {
-      localStorage.setItem(
-        "peliculas-mi-lista",
-        JSON.stringify(miLista)
-      );
-    } catch {
-
-    }
+      localStorage.setItem("peliculas-mi-lista", JSON.stringify(miLista));
+    } catch {}
   }, [miLista]);
 
   useEffect(() => {
@@ -272,23 +388,19 @@ export default function Inicio() {
         "peliculas-calificaciones",
         JSON.stringify(calificaciones)
       );
-    } catch {
-    }
+    } catch {}
   }, [calificaciones]);
 
   useEffect(() => {
     const carrusel = carruselRef.current;
-
     if (!carrusel) return;
 
     const tarjetas = Array.from(
       carrusel.querySelectorAll("[data-contenido]")
     );
-
     const objetivo =
       tarjetas.find(
-        (tarjeta) =>
-          tarjeta.dataset.contenido === seleccionRef.current
+        (tarjeta) => tarjeta.dataset.contenido === seleccionRef.current
       ) ?? tarjetas[0];
 
     if (!objetivo) return;
@@ -302,10 +414,8 @@ export default function Inicio() {
 
     const observador = new ResizeObserver(() => {
       const actual = tarjetas.find(
-        (tarjeta) =>
-          tarjeta.dataset.contenido === seleccionRef.current
+        (tarjeta) => tarjeta.dataset.contenido === seleccionRef.current
       );
-
       centrarTarjeta(carrusel, actual, false);
     });
 
@@ -316,11 +426,15 @@ export default function Inicio() {
       cancelAnimationFrame(cuadroRef.current);
       observador.disconnect();
     };
-  }, [firmaVisibles, vista]);
+  }, [firmaVisibles, vista, pantallaPerfiles]);
 
   useEffect(() => {
-    if (detalle && !dialogoRef.current?.open) {
-      dialogoRef.current?.showModal();
+    if (detalle) {
+      setTemporadaActiva(1);
+      setEpisodioReproduciendo("");
+      if (!dialogoRef.current?.open) {
+        dialogoRef.current?.showModal();
+      }
     }
   }, [detalle]);
 
@@ -338,30 +452,21 @@ export default function Inicio() {
 
   function detectarCentro() {
     cancelAnimationFrame(cuadroRef.current);
-
     cuadroRef.current = requestAnimationFrame(() => {
       const carrusel = carruselRef.current;
       if (!carrusel) return;
-
-      const centro =
-        carrusel.scrollLeft + carrusel.clientWidth / 2;
-
+      const centro = carrusel.scrollLeft + carrusel.clientWidth / 2;
       let tarjetaCercana = null;
       let distanciaMenor = Infinity;
 
-      carrusel
-        .querySelectorAll("[data-contenido]")
-        .forEach((tarjeta) => {
-          const centroTarjeta =
-            tarjeta.offsetLeft + tarjeta.offsetWidth / 2;
-
-          const distancia = Math.abs(centroTarjeta - centro);
-
-          if (distancia < distanciaMenor) {
-            distanciaMenor = distancia;
-            tarjetaCercana = tarjeta;
-          }
-        });
+      carrusel.querySelectorAll("[data-contenido]").forEach((tarjeta) => {
+        const centroTarjeta = tarjeta.offsetLeft + tarjeta.offsetWidth / 2;
+        const dist = Math.abs(centroTarjeta - centro);
+        if (dist < distanciaMenor) {
+          distanciaMenor = dist;
+          tarjetaCercana = tarjeta;
+        }
+      });
 
       if (
         tarjetaCercana &&
@@ -375,7 +480,6 @@ export default function Inicio() {
   function irAIndice(indice) {
     const carrusel = carruselRef.current;
     const tarjetas = carrusel?.querySelectorAll("[data-contenido]");
-
     if (tarjetas?.[indice]) {
       centrarTarjeta(carrusel, tarjetas[indice]);
     }
@@ -383,37 +487,18 @@ export default function Inicio() {
 
   function manejarTeclado(evento) {
     let destino;
-
-    if (evento.key === "ArrowRight") {
-      destino = indiceActivo + 1;
-    }
-
-    if (evento.key === "ArrowLeft") {
-      destino = indiceActivo - 1;
-    }
-
-    if (evento.key === "Home") {
-      destino = 0;
-    }
-
-    if (evento.key === "End") {
-      destino = visibles.length - 1;
-    }
+    if (evento.key === "ArrowRight") destino = indiceActivo + 1;
+    if (evento.key === "ArrowLeft") destino = indiceActivo - 1;
+    if (evento.key === "Home") destino = 0;
+    if (evento.key === "End") destino = visibles.length - 1;
 
     if (destino === undefined || visibles.length === 0) return;
-
     evento.preventDefault();
 
-    const indice = Math.max(
-      0,
-      Math.min(visibles.length - 1, destino)
-    );
-
+    const indice = Math.max(0, Math.min(visibles.length - 1, destino));
     irAIndice(indice);
 
-    const tarjetas =
-      carruselRef.current?.querySelectorAll("[data-contenido]");
-
+    const tarjetas = carruselRef.current?.querySelectorAll("[data-contenido]");
     tarjetas?.[indice]?.focus({ preventScroll: true });
   }
 
@@ -443,30 +528,21 @@ export default function Inicio() {
   function calificarContenido(id, valor) {
     setCalificaciones((actuales) => {
       const siguientes = { ...actuales };
-
       if (valor === "") {
         delete siguientes[id];
       } else {
         const puntuacion = Number(valor);
-
-        if (
-          !Number.isInteger(puntuacion) ||
-          puntuacion < 1 ||
-          puntuacion > 10
-        ) {
+        if (!Number.isInteger(puntuacion) || puntuacion < 1 || puntuacion > 10) {
           return actuales;
         }
-
         siguientes[id] = puntuacion;
       }
-
       return siguientes;
     });
   }
 
   function abrirDetalle(contenido, boton) {
     if (bloqueoAperturaRef.current) return;
-
     botonAnteriorRef.current = boton;
 
     const reducirMovimiento = window.matchMedia(
@@ -494,7 +570,6 @@ export default function Inicio() {
 
   function alCerrarDetalle() {
     setDetalle(null);
-
     if (botonAnteriorRef.current?.isConnected) {
       botonAnteriorRef.current.focus({ preventScroll: true });
     } else {
@@ -502,15 +577,127 @@ export default function Inicio() {
     }
   }
 
+  if (pantallaPerfiles) {
+    return (
+      <div className="cine-perfiles-pantalla">
+        <div className="claqueta-fondo" aria-hidden="true">
+          <div className="claqueta-brazo" />
+          <div className="claqueta-base" />
+          <span className="claqueta-tornillo" />
+        </div>
+
+        <div className="cine-perfiles-contenedor">
+          <p className="datos-cine">CARTELERA PERSONALIZADA</p>
+          <h1 className="cine-perfiles-titulo">¿QUIÉN DESEA INGRESAR?</h1>
+
+          <div className="cine-perfiles-lista">
+            {perfiles.map((p) => {
+              const fotoPerfil = p.esPremium
+                ? p.foto || "/imagenes/perfiles/FotoPerfil.jpeg"
+                : "/imagenes/perfiles/perfil-defecto.jpg";
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  className="cine-perfil-tarjeta"
+                  onClick={() => seleccionarPerfil(p)}
+                >
+                  <div className="cine-perfil-marco">
+                    <img
+                      src={fotoPerfil}
+                      alt={p.nombre}
+                      onError={(e) => {
+                        e.currentTarget.src =
+                          "/imagenes/perfiles/perfil-defecto.jpg";
+                      }}
+                    />
+                    {p.esPremium && (
+                      <span className="cine-perfil-insignia">★ VIP</span>
+                    )}
+                  </div>
+                  <strong>{p.nombre}</strong>
+                  <small>
+                    {p.esPremium ? "Pase Completo VIP" : "Plan Gratuito"}
+                  </small>
+                </button>
+              );
+            })}
+
+            <button
+              type="button"
+              className="cine-perfil-tarjeta cine-perfil-agregar"
+              onClick={() => setCreandoPerfil(true)}
+            >
+              <div className="cine-perfil-marco cine-perfil-mas">+</div>
+              <strong>Nuevo perfil</strong>
+              <small>Colorimetría e ícono base</small>
+            </button>
+          </div>
+
+          {creandoPerfil && (
+            <form className="cine-perfil-form" onSubmit={crearNuevoPerfil}>
+              <h2>Crear espectador</h2>
+              <p className="cine-perfil-nota">
+                Se creará con el ícono y la colorimetría por defecto. Podrás
+                personalizarlo desde tu perfil al activar VIP.
+              </p>
+
+              <label>
+                <span>Nombre del perfil</span>
+                <input
+                  type="text"
+                  maxLength={25}
+                  placeholder="Ej. Citlali"
+                  value={nuevoNombre}
+                  onChange={(e) => setNuevoNombre(e.target.value)}
+                  required
+                />
+              </label>
+
+              <div className="cine-perfil-form-acciones">
+                <button
+                  type="button"
+                  onClick={() => setCreandoPerfil(false)}
+                >
+                  Cancelar
+                </button>
+                <button type="submit" className="cine-boton-crema">
+                  Entrar
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  const temporadaActualObj = detalle?.temporadas?.find(
+    (t) => t.numero === temporadaActiva
+  );
+  const peliculaBloqueadaVip =
+    detalle?.tipo === "Película" &&
+    detalle?.esEstrenoVip &&
+    !usuario.esPremium;
+
+  const serieBloqueadaVip =
+    detalle?.tipo === "Serie" && temporadaActiva > 1 && !usuario.esPremium;
+
+  const contenidoBloqueadoVip = peliculaBloqueadaVip || serieBloqueadaVip;
+
+  const fotoAvatarLateral = usuario.esPremium
+    ? usuario.foto || "/imagenes/perfiles/FotoPerfil.jpeg"
+    : "/imagenes/perfiles/perfil-defecto.jpg";
+
   return (
     <div className="cine-app">
-
       <aside className="cine-menu">
         <div
           className="cine-usuario"
-          onClick={() => window.location.href = "/src/pages/perfil.html"}
+          onClick={() => (window.location.href = "/src/pages/perfil.html")}
           role="button"
           tabIndex={0}
+          title="Ir a mi perfil"
           onKeyDown={(evento) => {
             if (evento.key === "Enter" || evento.key === " ") {
               evento.preventDefault();
@@ -519,15 +706,17 @@ export default function Inicio() {
           }}
         >
           <Imagen
-            src={usuario.foto || "/imagenes/perfiles/FotoPerfil.jpeg"}
+            src={fotoAvatarLateral}
             alt="Foto de perfil"
             className="cine-avatar"
           />
           <span>{usuario.nombre || "Usuario"}</span>
+          {usuario.esPremium && (
+            <small className="cine-badge-vip">★ VIP</small>
+          )}
         </div>
 
         <nav aria-label="Navegación principal">
-
           <button
             type="button"
             className={vista === "inicio" ? "menu-activo" : ""}
@@ -536,13 +725,12 @@ export default function Inicio() {
             <span className="cine-icono">
               <Icono nombre="inicio" />
             </span>
-
             Inicio
           </button>
 
           <button
             type="button"
-            onClick={() => window.location.href = "/src/pages/buscador.html"}
+            onClick={() => (window.location.href = "/src/pages/buscador.html")}
           >
             <span className="cine-icono">
               <Icono nombre="buscar" />
@@ -552,15 +740,12 @@ export default function Inicio() {
 
           <button
             type="button"
-            className={
-              vista === "favoritos" ? "menu-activo" : ""
-            }
+            className={vista === "favoritos" ? "menu-activo" : ""}
             onClick={() => cambiarVista("favoritos")}
           >
             <span className="cine-icono">
               <Icono nombre="corazon" />
             </span>
-
             Favoritos
           </button>
 
@@ -572,40 +757,38 @@ export default function Inicio() {
             <span className="cine-icono">
               <Icono nombre="lista" />
             </span>
-
             Mi lista
           </button>
 
-          {/* MIS RESEÑAS */}
           <button
             type="button"
-            className={
-              vista === "calificadas" ? "menu-activo" : ""
-            }
+            className={vista === "calificadas" ? "menu-activo" : ""}
             onClick={() => cambiarVista("calificadas")}
           >
-            <span
-              className="cine-icono estrella-menu"
-              aria-hidden="true"
-            >
+            <span className="cine-icono estrella-menu" aria-hidden="true">
               ☆
             </span>
-
             Mis reseñas
           </button>
 
+          <button
+            type="button"
+            onClick={() => setPantallaPerfiles(true)}
+            title="Cambiar de perfil"
+          >
+            <span className="cine-icono" aria-hidden="true">
+              ⇄
+            </span>
+            Perfiles
+          </button>
         </nav>
       </aside>
 
-      {/* CONTENIDO PRINCIPAL */}
       <main
-  className={`cine-principal ${
-    vista !== "inicio"
-      ? "cine-principal-colecciones"
-      : ""
-  }`}
->
-        {/* FONDO DE LA PELÍCULA */}
+        className={`cine-principal ${
+          vista !== "inicio" ? "cine-principal-colecciones" : ""
+        }`}
+      >
         <div className="fondo-escena" aria-hidden="true">
           {vista === "inicio" && activa && (
             <img
@@ -619,7 +802,6 @@ export default function Inicio() {
           )}
         </div>
 
-        {/* CLAQUETA DECORATIVA */}
         <div className="claqueta-fondo" aria-hidden="true">
           <div className="claqueta-brazo" />
           <div className="claqueta-base" />
@@ -627,31 +809,18 @@ export default function Inicio() {
         </div>
 
         <div className="contenido-frontal">
-
-          {/* MOSTRAR CATÁLOGO O FAVORITOS */}
           {vista === "inicio" ? (
             <>
+              <h1 className="solo-lectores">Catálogo de películas y series</h1>
 
-              {/* TÍTULO PRINCIPAL */}
-              <h1 className="solo-lectores">
-                Catálogo de películas y series
-              </h1>
-
-              {/* TIPOS Y BÚSQUEDA */}
               <div className="cine-herramientas">
-
-                <div
-                  className="cine-tipos"
-                  aria-label="Tipo de contenido"
-                >
+                <div className="cine-tipos" aria-label="Tipo de contenido">
                   {["Todos", "Película", "Serie"].map((opcion) => (
                     <button
                       type="button"
                       key={opcion}
                       aria-pressed={tipo === opcion}
-                      className={
-                        tipo === opcion ? "tipo-activo" : ""
-                      }
+                      className={tipo === opcion ? "tipo-activo" : ""}
                       onClick={() => setTipo(opcion)}
                     >
                       {opcion === "Todos"
@@ -665,29 +834,18 @@ export default function Inicio() {
 
                 <label className="cine-buscador">
                   <Icono nombre="buscar" />
-
-                  <span className="solo-lectores">
-                    Buscar por título
-                  </span>
-
+                  <span className="solo-lectores">Buscar por título</span>
                   <input
                     ref={buscadorRef}
                     type="search"
                     placeholder="Buscar una historia..."
                     value={busqueda}
-                    onChange={(evento) =>
-                      setBusqueda(evento.target.value)
-                    }
+                    onChange={(evento) => setBusqueda(evento.target.value)}
                   />
                 </label>
-
               </div>
 
-              {/* CINTA DE GÉNEROS */}
-              <div
-                className="cinta-generos"
-                aria-label="Géneros"
-              >
+              <div className="cinta-generos" aria-label="Géneros">
                 <div className="cinta-opciones">
                   {generos.map(([valor, etiqueta, fuente]) => (
                     <button
@@ -705,29 +863,22 @@ export default function Inicio() {
                 </div>
               </div>
 
-              {/* CARRUSEL PRINCIPAL */}
               {activa ? (
                 <>
-
                   <section
                     className="escenario"
                     aria-label="Carrusel del catálogo"
                   >
-
-                    {/* FLECHA IZQUIERDA */}
                     <button
                       type="button"
                       className="flecha-carrusel flecha-izquierda"
                       aria-label="Título anterior"
                       disabled={indiceActivo <= 0}
-                      onClick={() =>
-                        irAIndice(indiceActivo - 1)
-                      }
+                      onClick={() => irAIndice(indiceActivo - 1)}
                     >
                       <Icono nombre="flecha" />
                     </button>
 
-                    {/* PELÍCULAS */}
                     <div
                       className="carrusel-cine"
                       ref={carruselRef}
@@ -735,18 +886,14 @@ export default function Inicio() {
                       onKeyDown={manejarTeclado}
                     >
                       {visibles.map((contenido, indice) => {
-                        const esActiva =
-                          activa.id === contenido.id;
-
+                        const esActiva = activa.id === contenido.id;
                         return (
                           <button
                             type="button"
                             key={contenido.id}
                             data-contenido={contenido.id}
                             className={`posicion-cartel ${
-                              esActiva
-                                ? "posicion-activa"
-                                : ""
+                              esActiva ? "posicion-activa" : ""
                             }`}
                             aria-pressed={esActiva}
                             aria-label={
@@ -756,161 +903,106 @@ export default function Inicio() {
                             }
                             onClick={(evento) => {
                               if (esActiva) {
-                                abrirDetalle(
-                                  contenido,
-                                  evento.currentTarget
-                                );
+                                abrirDetalle(contenido, evento.currentTarget);
                               } else {
                                 irAIndice(indice);
                               }
                             }}
                           >
-
                             <span className="cartel-visual">
                               <Imagen
                                 src={contenido.poster}
                                 alt={contenido.titulo}
                                 className="cartel-imagen"
                               />
-
+                              {contenido.esEstrenoVip && (
+                                <span className="etiqueta-estreno-vip">
+                                  ★ ESTRENO VIP
+                                </span>
+                              )}
                               <span className="cartel-sombra" />
-
                               <span className="cartel-textos">
-                                <strong>
-                                  {contenido.titulo}
-                                </strong>
-
-                                <small>
-                                  {contenido.generos[0]}
-                                </small>
+                                <strong>{contenido.titulo}</strong>
+                                <small>{contenido.generos[0]}</small>
                               </span>
                             </span>
-
                           </button>
                         );
                       })}
                     </div>
 
-                    {/* FLECHA DERECHA */}
                     <button
                       type="button"
                       className="flecha-carrusel flecha-derecha"
                       aria-label="Siguiente título"
-                      disabled={
-                        indiceActivo >= visibles.length - 1
-                      }
-                      onClick={() =>
-                        irAIndice(indiceActivo + 1)
-                      }
+                      disabled={indiceActivo >= visibles.length - 1}
+                      onClick={() => irAIndice(indiceActivo + 1)}
                     >
                       <Icono nombre="flecha" />
                     </button>
-
                   </section>
 
-                  {/* CONTADOR DEL CARRUSEL */}
                   <div className="contador-cine">
-                    <span>
-                      {String(indiceActivo + 1).padStart(2, "0")}
-                    </span>
-
+                    <span>{String(indiceActivo + 1).padStart(2, "0")}</span>
                     <span className="contador-linea" />
-
                     <span>{visibles.length}</span>
                   </div>
 
-                  {/* SINOPSIS DE PELÍCULA */}
-                  <section
-                    className="sinopsis-cine"
-                    aria-live="polite"
-                  >
-
-                    <div
-                      className="separador-cine"
-                      aria-hidden="true"
-                    >
+                  <section className="sinopsis-cine" aria-live="polite">
+                    <div className="separador-cine" aria-hidden="true">
                       <span>▽</span>
                     </div>
 
                     <div className="sinopsis-encabezado">
-
                       <div>
                         <p className="datos-cine">
                           {activa.anio} / {activa.tipo}
+                          {activa.tipo === "Serie" &&
+                            ` · ${activa.temporadas.length} temporadas`}
+                          {activa.esEstrenoVip && " · ★ ESTRENO VIP (< 8 MESES)"}
                         </p>
-
                         <h2>{activa.titulo}</h2>
                       </div>
 
-                      {/* GUARDAR FAVORITO */}
                       <button
                         type="button"
                         className={`boton-corazon ${
-                          favoritos.includes(activa.id)
-                            ? "es-favorito"
-                            : ""
+                          favoritos.includes(activa.id) ? "es-favorito" : ""
                         }`}
                         aria-label={
                           favoritos.includes(activa.id)
                             ? "Quitar de favoritos"
                             : "Agregar a favoritos"
                         }
-                        aria-pressed={
-                          favoritos.includes(activa.id)
-                        }
-                        onClick={() =>
-                          alternarFavorito(activa.id)
-                        }
+                        aria-pressed={favoritos.includes(activa.id)}
+                        onClick={() => alternarFavorito(activa.id)}
                       >
                         <Icono nombre="corazon" />
                       </button>
-
                     </div>
 
-                    <p className="sinopsis-texto">
-                      {activa.sinopsis}
-                    </p>
+                    <p className="sinopsis-texto">{activa.sinopsis}</p>
 
                     <button
                       type="button"
                       className="boton-detalles"
                       onClick={(evento) =>
-                        abrirDetalle(
-                          activa,
-                          evento.currentTarget
-                        )
+                        abrirDetalle(activa, evento.currentTarget)
                       }
                     >
                       Ver detalles
-
-                      <span aria-hidden="true">
-                        ↗
-                      </span>
+                      <span aria-hidden="true">↗</span>
                     </button>
-
                   </section>
                 </>
               ) : (
-
-                /* SIN RESULTADOS */
-                <section
-                  className="cine-vacio"
-                  role="status"
-                >
+                <section className="cine-vacio" role="status">
                   <h2>No hay títulos para mostrar</h2>
-
-                  <p>
-                    Prueba con otra búsqueda o cambia los filtros.
-                  </p>
+                  <p>Prueba con otra búsqueda o cambia los filtros.</p>
                 </section>
-
               )}
-
             </>
-
           ) : (
-
-            /* INTERFAZ DE FAVORITOS, MI LISTA Y RESEÑAS */
             <Favoritos
               vista={vista}
               favoritos={favoritos}
@@ -922,45 +1014,29 @@ export default function Inicio() {
               alCalificar={calificarContenido}
               alVerDetalles={abrirDetalle}
             />
-
           )}
-
         </div>
-
       </main>
 
-      {/* ANIMACIÓN DE CLAQUETA */}
       {animando && (
-        <div
-          className="transicion-cine"
-          role="status"
-        >
-          <span className="solo-lectores">
-            Abriendo detalles
-          </span>
-
-          <div
-            className="mini-claqueta"
-            aria-hidden="true"
-          >
+        <div className="transicion-cine" role="status">
+          <span className="solo-lectores">Abriendo detalles</span>
+          <div className="mini-claqueta" aria-hidden="true">
             <div className="mini-brazo" />
-
             <div className="mini-cuerpo">
-              <span className="mini-tornillo" />
-              <strong>CARGANDO</strong>
+              <span>CARGANDO</span>
+              <strong>ACCIÓN</strong>
             </div>
           </div>
         </div>
       )}
 
-      {/* VENTANA DE DETALLES */}
       <dialog
         className="detalle-dialogo"
         ref={dialogoRef}
         onClose={alCerrarDetalle}
         aria-labelledby="detalle-titulo"
       >
-
         {detalle && (
           <article
             className="detalle-contenido"
@@ -970,8 +1046,6 @@ export default function Inicio() {
                 `url("${detalle.fondo}")`,
             }}
           >
-
-            {/* BOTÓN CERRAR */}
             <button
               type="button"
               className="cerrar-detalle"
@@ -982,86 +1056,77 @@ export default function Inicio() {
               ×
             </button>
 
-            {/* INFORMACIÓN */}
             <div className="detalle-informacion">
-
               <p className="datos-cine">
                 {detalle.anio} / {detalle.tipo}
+                {detalle.esEstrenoVip && " · ★ ESTRENO VIP"}
               </p>
 
-              <h2 id="detalle-titulo">
-                {detalle.titulo}
-              </h2>
+              <h2 id="detalle-titulo">{detalle.titulo}</h2>
 
               <div className="detalle-generos">
                 {detalle.generos.map((nombre) => (
-                  <span key={nombre}>
-                    {nombre}
-                  </span>
+                  <span key={nombre}>{nombre}</span>
                 ))}
               </div>
 
-              {/* ACCIONES */}
               <div className="acciones-detalle">
-
                 <button
                   type="button"
                   className="accion-detalle"
-                  disabled
-                  aria-label="Reproducir, no disponible"
-                  title="Reproducción no disponible en este catálogo"
+                  onClick={() => {
+                    if (contenidoBloqueadoVip) {
+                      cerrarDetalle();
+                      setModalVip(true);
+                    } else {
+                      setEpisodioReproduciendo(
+                        detalle.tipo === "Serie"
+                          ? `Reproduciendo T${temporadaActiva} · Ep. 1 de ${detalle.titulo}`
+                          : `Reproduciendo ${detalle.titulo}...`
+                      );
+                    }
+                  }}
                 >
-                  <span
-                    className="accion-circulo"
-                    aria-hidden="true"
-                  >
-                    ▶
+                  <span className="accion-circulo" aria-hidden="true">
+                    {contenidoBloqueadoVip ? "🔒" : "▶"}
                   </span>
-
-                  <span>Reproducir</span>
+                  <span>
+                    {contenidoBloqueadoVip ? "Desbloquear VIP" : "Reproducir"}
+                  </span>
                 </button>
 
                 <button
                   type="button"
                   className="accion-detalle"
-                  disabled
-                  aria-label="Ver desde el inicio, no disponible"
-                  title="Reproducción no disponible en este catálogo"
+                  onClick={() => {
+                    if (peliculaBloqueadaVip) {
+                      cerrarDetalle();
+                      setModalVip(true);
+                    } else {
+                      setTemporadaActiva(1);
+                      setEpisodioReproduciendo(
+                        `Iniciando ${detalle.titulo} desde el principio...`
+                      );
+                    }
+                  }}
                 >
-                  <span
-                    className="accion-circulo"
-                    aria-hidden="true"
-                  >
+                  <span className="accion-circulo" aria-hidden="true">
                     ↺
                   </span>
-
                   <span>Desde el inicio</span>
                 </button>
 
-                {/* AGREGAR A FAVORITOS */}
                 <button
                   type="button"
                   className={`accion-detalle ${
-                    favoritos.includes(detalle.id)
-                      ? "accion-marcada"
-                      : ""
+                    favoritos.includes(detalle.id) ? "accion-marcada" : ""
                   }`}
-                  aria-pressed={
-                    favoritos.includes(detalle.id)
-                  }
-                  aria-label={
-                    favoritos.includes(detalle.id)
-                      ? "Quitar de favoritos"
-                      : "Añadir a favoritos"
-                  }
-                  onClick={() =>
-                    alternarFavorito(detalle.id)
-                  }
+                  aria-pressed={favoritos.includes(detalle.id)}
+                  onClick={() => alternarFavorito(detalle.id)}
                 >
                   <span className="accion-circulo">
                     <Icono nombre="corazon" />
                   </span>
-
                   <span>
                     {favoritos.includes(detalle.id)
                       ? "En favoritos"
@@ -1069,136 +1134,179 @@ export default function Inicio() {
                   </span>
                 </button>
 
-                {/* AGREGAR A MI LISTA */}
                 <button
                   type="button"
                   className={`accion-detalle ${
-                    miLista.includes(detalle.id)
-                      ? "accion-marcada"
-                      : ""
+                    miLista.includes(detalle.id) ? "accion-marcada" : ""
                   }`}
-                  aria-pressed={
-                    miLista.includes(detalle.id)
-                  }
-                  aria-label={
-                    miLista.includes(detalle.id)
-                      ? "Quitar de Mi lista"
-                      : "Añadir a Mi lista"
-                  }
-                  onClick={() =>
-                    alternarMiLista(detalle.id)
-                  }
+                  aria-pressed={miLista.includes(detalle.id)}
+                  onClick={() => alternarMiLista(detalle.id)}
                 >
-                  <span
-                    className="accion-circulo"
-                    aria-hidden="true"
-                  >
+                  <span className="accion-circulo" aria-hidden="true">
                     {miLista.includes(detalle.id) ? "✓" : "+"}
                   </span>
-
                   <span>
                     {miLista.includes(detalle.id)
                       ? "En Mi lista"
                       : "Añadir a lista"}
                   </span>
                 </button>
-
               </div>
 
-              {/* SINOPSIS */}
-              <p className="detalle-sinopsis">
-                {detalle.sinopsis}
-              </p>
+              {episodioReproduciendo && (
+                <p className="cine-banner-reproduccion" role="status">
+                  🎬 {episodioReproduciendo}
+                </p>
+              )}
 
-              {/* CALIFICACIÓN PERSONAL */}
+              {peliculaBloqueadaVip && (
+                <div
+                  className="temporada-bloqueada-aviso"
+                  style={{ marginBottom: "18px" }}
+                >
+                  <p>
+                    🔒{" "}
+                    <strong>
+                      Estreno reciente ({detalle.fechaEstreno}):
+                    </strong>{" "}
+                    Las películas con menos de 8 meses desde su estreno son
+                    exclusivas para perfiles VIP.
+                  </p>
+                  <button
+                    type="button"
+                    className="cine-boton-crema"
+                    onClick={() => {
+                      cerrarDetalle();
+                      setModalVip(true);
+                    }}
+                  >
+                    ★ Obtener Pase VIP
+                  </button>
+                </div>
+              )}
+
+              <p className="detalle-sinopsis">{detalle.sinopsis}</p>
+
+              {detalle.tipo === "Serie" && detalle.temporadas?.length > 0 && (
+                <div className="panel-temporadas">
+                  <div className="temporadas-encabezado">
+                    <label htmlFor="selector-temporada">Temporadas</label>
+                    <select
+                      id="selector-temporada"
+                      value={temporadaActiva}
+                      onChange={(e) => {
+                        setTemporadaActiva(Number(e.target.value));
+                        setEpisodioReproduciendo("");
+                      }}
+                    >
+                      {detalle.temporadas.map((temp) => {
+                        const bloqueada = temp.numero > 1 && !usuario.esPremium;
+                        return (
+                          <option key={temp.numero} value={temp.numero}>
+                            {temp.titulo} ({temp.episodios} eps){" "}
+                            {bloqueada ? "🔒 VIP" : "✓ Gratis"}
+                          </option>
+                        );
+                      })}
+                    </select>
+                  </div>
+
+                  {serieBloqueadaVip ? (
+                    <div className="temporada-bloqueada-aviso">
+                      <p>
+                        🔒 <strong>{temporadaActualObj?.titulo}</strong> es
+                        exclusiva para miembros VIP. La Temporada 1 está libre
+                        para todos.
+                      </p>
+                      <button
+                        type="button"
+                        className="cine-boton-crema"
+                        onClick={() => {
+                          cerrarDetalle();
+                          setModalVip(true);
+                        }}
+                      >
+                        ★ Obtener Pase VIP
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="lista-episodios">
+                      {Array.from(
+                        {
+                          length: Math.min(
+                            temporadaActualObj?.episodios || 6,
+                            8
+                          ),
+                        },
+                        (_, i) => i + 1
+                      ).map((numEp) => (
+                        <button
+                          key={numEp}
+                          type="button"
+                          className="episodio-item"
+                          onClick={() =>
+                            setEpisodioReproduciendo(
+                              `Reproduciendo T${temporadaActiva} · Episodio ${numEp} de ${detalle.titulo}`
+                            )
+                          }
+                        >
+                          <span>▶ Episodio {numEp}</span>
+                          <small>Disponible</small>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
               <div className="panel-calificar">
-
                 <label htmlFor="puntuacion-personal">
                   Calificar esta{" "}
-                  {detalle.tipo === "Serie"
-                    ? "serie"
-                    : "película"}
+                  {detalle.tipo === "Serie" ? "serie" : "película"}
                 </label>
 
                 <div className="fila-calificar">
-
                   <select
                     id="puntuacion-personal"
-                    value={
-                      calificaciones[detalle.id] ?? ""
-                    }
+                    value={calificaciones[detalle.id] ?? ""}
                     onChange={(evento) =>
-                      calificarContenido(
-                        detalle.id,
-                        evento.target.value
-                      )
+                      calificarContenido(detalle.id, evento.target.value)
                     }
                   >
-                    <option value="">
-                      Sin calificar
-                    </option>
-
-                    {Array.from(
-                      { length: 10 },
-                      (_, indice) => indice + 1
-                    ).map((puntuacion) => (
-                      <option
-                        key={puntuacion}
-                        value={puntuacion}
-                      >
-                        {puntuacion} de 10
-                      </option>
-                    ))}
+                    <option value="">Sin calificar</option>
+                    {Array.from({ length: 10 }, (_, i) => i + 1).map(
+                      (puntuacion) => (
+                        <option key={puntuacion} value={puntuacion}>
+                          {puntuacion} de 10
+                        </option>
+                      )
+                    )}
                   </select>
 
-                  <span
-                    className="estado-calificacion"
-                    role="status"
-                  >
+                  <span className="estado-calificacion" role="status">
                     {calificaciones[detalle.id] !== undefined
                       ? `Tu calificación: ${calificaciones[detalle.id]}/10`
                       : "Elige tu puntuación"}
                   </span>
-
                 </div>
 
-                <small>
-                  Se guarda automáticamente en este navegador.
-                </small>
-
+                <small>Se guarda automáticamente en este navegador.</small>
               </div>
-
             </div>
 
-            {/* CALIFICACIÓN GENERAL Y PÓSTER */}
             <aside className="detalle-columna">
-
               <div className="calificacion-general">
                 <h3>Calificación general</h3>
-
                 <div className="circulo-calificacion">
-                  {Number.isFinite(
-                    detalle.calificacionGeneral
-                  ) ? (
+                  {Number.isFinite(detalle.calificacionGeneral) ? (
                     <>
-                      <strong>
-                        {detalle.calificacionGeneral.toFixed(1)}
-                      </strong>
-
+                      <strong>{detalle.calificacionGeneral.toFixed(1)}</strong>
                       <span>DE 10</span>
                     </>
                   ) : (
-                    <span className="calificacion-pendiente">
-                      Sin datos
-                    </span>
+                    <span className="calificacion-pendiente">Sin datos</span>
                   )}
                 </div>
-
-                {detalle.fuenteCalificacion && (
-                  <small>
-                    {detalle.fuenteCalificacion}
-                  </small>
-                )}
               </div>
 
               <Imagen
@@ -1206,14 +1314,120 @@ export default function Inicio() {
                 alt={`Cartel de ${detalle.titulo}`}
                 className="detalle-poster"
               />
-
             </aside>
-
           </article>
         )}
-
       </dialog>
 
+      {modalVip && (
+        <div
+          className="rc-modal-fondo"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) setModalVip(false);
+          }}
+        >
+          <form className="cine-modal-vip" onSubmit={confirmarMembresia}>
+            <button
+              type="button"
+              className="cerrar-detalle"
+              aria-label="Cerrar"
+              onClick={() => setModalVip(false)}
+            >
+              ×
+            </button>
+
+            <p className="datos-cine">MEMBRESÍA DE CARTELERA</p>
+            <h2>PASE VIP SIN LÍMITES</h2>
+            <p className="vip-subtitulo">
+              Desbloquea estrenos recientes (&lt; 8 meses), todas las temporadas
+              de series y la personalización completa de tema y fotos para{" "}
+              <strong>{usuario.nombre}</strong>.
+            </p>
+
+            <div className="vip-planes">
+              <button
+                type="button"
+                className={planVip === "mensual" ? "plan-activo" : ""}
+                onClick={() => setPlanVip("mensual")}
+              >
+                <strong>Plan Mensual</strong>
+                <span>$99 MXN / mes</span>
+              </button>
+
+              <button
+                type="button"
+                className={planVip === "anual" ? "plan-activo" : ""}
+                onClick={() => setPlanVip("anual")}
+              >
+                <strong>Plan Anual</strong>
+                <span>$899 MXN / año</span>
+              </button>
+            </div>
+
+            <div className="vip-campos">
+              <label>
+                <span>Nombre en la tarjeta</span>
+                <input
+                  type="text"
+                  placeholder="Como aparece en el plástico"
+                  value={tarjetaNombre}
+                  onChange={(e) => setTarjetaNombre(e.target.value)}
+                />
+              </label>
+
+              <label>
+                <span>Número de tarjeta (16 dígitos)</span>
+                <input
+                  type="text"
+                  maxLength={19}
+                  placeholder="4152 3130 0000 1234"
+                  value={tarjetaNumero}
+                  onChange={(e) => setTarjetaNumero(e.target.value)}
+                />
+              </label>
+
+              <div className="vip-fila-doble">
+                <label>
+                  <span>Vencimiento</span>
+                  <input
+                    type="text"
+                    maxLength={5}
+                    placeholder="MM/AA"
+                    value={tarjetaExp}
+                    onChange={(e) => setTarjetaExp(e.target.value)}
+                  />
+                </label>
+
+                <label>
+                  <span>CVV</span>
+                  <input
+                    type="password"
+                    maxLength={4}
+                    placeholder="123"
+                    value={tarjetaCvv}
+                    onChange={(e) => setTarjetaCvv(e.target.value)}
+                  />
+                </label>
+              </div>
+            </div>
+
+            {errorVip && (
+              <p className="vip-error" role="alert">
+                {errorVip}
+              </p>
+            )}
+
+            <div className="vip-acciones">
+              <button type="button" onClick={() => setModalVip(false)}>
+                Cancelar
+              </button>
+              <button type="submit" className="cine-boton-crema">
+                Confirmar y activar VIP
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 }

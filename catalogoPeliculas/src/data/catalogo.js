@@ -1,13 +1,38 @@
-// Cada fila contiene:
-// identificador, título, año de estreno, géneros y sinopsis.
+// Cada fila de películas contiene:
+// identificador, título, año, géneros, sinopsis y fechaEstreno (YYYY-MM-DD).
 
 const peliculas = [
+  [
+    "avatar-pelicula",
+    "Avatar: El último maestro aire",
+    2026,
+    ["Animación", "Fantasía", "Aventura"],
+    "Una aventura de Aang en el mundo de los cuatro elementos.",
+    "2026-09-18",
+  ],
+  [
+    "f1",
+    "F1",
+    2026,
+    ["Acción", "Drama"],
+    "Un antiguo piloto de Fórmula 1 regresa a las pistas para ayudar a una escudería en dificultades. Junto a un joven compañero, enfrenta los desafíos de la competición.",
+    "2026-06-27",
+  ],
+  [
+    "obsession",
+    "Obsession",
+    2026,
+    ["Terror", "Romance"],
+    "Un joven desea desesperadamente que su amor sea correspondido, pero su deseo desencadena consecuencias sobrenaturales inquietantes.",
+    "2026-08-14",
+  ],
   [
     "scream",
     "Scream",
     1996,
     ["Terror", "Thriller"],
     "Un asesino enmascarado amenaza a los jóvenes de Woodsboro. Sidney Prescott intenta descubrir quién se oculta detrás de los ataques antes de convertirse en su próxima víctima.",
+    "1996-12-20",
   ],
   [
     "whiplash",
@@ -15,6 +40,7 @@ const peliculas = [
     2014,
     ["Drama"],
     "Un joven baterista ingresa a una exigente escuela de música. Su relación con un profesor obsesionado con la perfección pone a prueba sus límites y su ambición.",
+    "2014-10-10",
   ],
   [
     "past-lives",
@@ -22,6 +48,7 @@ const peliculas = [
     2023,
     ["Romance", "Drama"],
     "Dos amigos de la infancia vuelven a encontrarse después de muchos años. Su reunión los lleva a reflexionar sobre el destino, las decisiones y las vidas que pudieron compartir.",
+    "2023-06-02",
   ],
   [
     "paprika",
@@ -29,6 +56,7 @@ const peliculas = [
     2006,
     ["Animación", "Ciencia ficción", "Thriller"],
     "Una tecnología permite entrar en los sueños de otras personas. Cuando el dispositivo cae en manos equivocadas, la frontera entre los sueños y la realidad comienza a desaparecer.",
+    "2006-11-25",
   ],
   [
     "fallen-angels",
@@ -36,6 +64,7 @@ const peliculas = [
     1995,
     ["Drama", "Romance", "Crimen"],
     "En las noches de Hong Kong se cruzan las historias de un asesino, su colaboradora y un joven solitario. Sus encuentros revelan deseos, distancias y conexiones inesperadas.",
+    "1995-09-06",
   ],
   [
     "nosferatu",
@@ -43,6 +72,7 @@ const peliculas = [
     2024,
     ["Terror", "Fantasía"],
     "Una joven atormentada queda vinculada a una presencia vampírica. La obsesión del conde Orlok extiende el miedo y la desgracia sobre quienes la rodean.",
+    "2024-12-25",
   ],
   [
     "fantastico-senor-zorro",
@@ -50,6 +80,7 @@ const peliculas = [
     2009,
     ["Animación", "Comedia", "Aventura"],
     "El señor Zorro vuelve a sus antiguas costumbres y provoca la furia de tres granjeros. Para proteger a su familia, deberá reunir el ingenio de toda su comunidad.",
+    "2009-11-13",
   ],
   [
     "donnie-darko",
@@ -57,6 +88,7 @@ const peliculas = [
     2001,
     ["Ciencia ficción", "Thriller", "Drama"],
     "Un adolescente comienza a experimentar visiones de una figura con traje de conejo. Sus advertencias lo conducen hacia una inquietante cadena de sucesos.",
+    "2001-10-26",
   ],
   [
     "shrek2",
@@ -64,6 +96,7 @@ const peliculas = [
     2004,
     ["Animación", "Comedia", "Fantasía", "Aventura"],
     "Shrek, Fiona y Burro viajan a Muy Muy Lejano para conocer a los padres de Fiona. La visita se complica cuando el rey conoce a su yerno y el Hada Madrina interviene en sus vidas.",
+    "2004-05-19",
   ],
   [
     "macario",
@@ -71,6 +104,7 @@ const peliculas = [
     1960,
     ["Fantasía", "Drama"],
     "Un humilde leñador desea disfrutar de una comida sin compartirla. Su encuentro con la Muerte le concede un don extraordinario que transformará su destino.",
+    "1960-06-09",
   ],
   [
     "scott-pilgrim",
@@ -78,6 +112,7 @@ const peliculas = [
     2010,
     ["Acción", "Comedia", "Romance"],
     "Scott se enamora de Ramona Flowers, pero iniciar una relación con ella implica enfrentar a sus siete malvados ex. Música, romance y combates se mezclan en su aventura.",
+    "2010-08-13",
   ],
   [
     "supercool",
@@ -85,6 +120,7 @@ const peliculas = [
     2007,
     ["Comedia"],
     "Dos amigos quieren cerrar su etapa de preparatoria con una gran fiesta. Conseguir lo necesario para asistir se convierte en una noche de enredos y decisiones absurdas.",
+    "2007-08-17",
   ],
   [
     "perfect-blue",
@@ -92,6 +128,7 @@ const peliculas = [
     1997,
     ["Animación", "Thriller", "Drama"],
     "Una cantante deja su grupo para comenzar una carrera como actriz. La presión, el acoso y una serie de sucesos inquietantes empiezan a alterar su percepción de la realidad.",
+    "1997-07-26",
   ],
   [
     "isla-de-perros",
@@ -99,6 +136,7 @@ const peliculas = [
     2018,
     ["Animación", "Aventura", "Comedia"],
     "Un niño llega a una isla donde han sido desterrados los perros de su ciudad. Acompañado por una peculiar manada, emprende la búsqueda de su mascota.",
+    "2018-03-23",
   ],
   [
     "the-return-of-the-living-dead",
@@ -106,6 +144,7 @@ const peliculas = [
     1985,
     ["Terror", "Comedia"],
     "Un accidente libera una sustancia capaz de reanimar a los muertos. Los trabajadores de un almacén y un grupo de jóvenes intentan sobrevivir al caos que se desata.",
+    "1985-08-16",
   ],
   [
     "el-resplandor",
@@ -113,6 +152,7 @@ const peliculas = [
     1980,
     ["Terror", "Thriller"],
     "Una familia pasa el invierno aislada en el hotel Overlook. Mientras el padre se vuelve cada vez más inestable, su hijo percibe las oscuras presencias del lugar.",
+    "1980-05-23",
   ],
   [
     "twilight",
@@ -120,6 +160,7 @@ const peliculas = [
     2008,
     ["Romance", "Fantasía"],
     "Bella Swan se muda a Forks y conoce a Edward Cullen. Su atracción la acerca a un secreto sobrenatural y a peligros que no imaginaba.",
+    "2008-11-21",
   ],
   [
     "dead-poets-society",
@@ -127,6 +168,7 @@ const peliculas = [
     1989,
     ["Drama"],
     "Un profesor de literatura inspira a sus alumnos a pensar por sí mismos. Sus enseñanzas despiertan sueños y conflictos dentro de una escuela de tradiciones rígidas.",
+    "1989-06-02",
   ],
   [
     "mean-girls",
@@ -134,6 +176,7 @@ const peliculas = [
     2004,
     ["Comedia"],
     "Cady llega por primera vez a una preparatoria y se acerca al grupo más popular. Pronto descubre que encajar en sus reglas puede cambiarla más de lo que esperaba.",
+    "2004-04-30",
   ],
   [
     "sonrie",
@@ -141,6 +184,7 @@ const peliculas = [
     2022,
     ["Terror", "Thriller"],
     "Después de presenciar un incidente perturbador, una psiquiatra comienza a experimentar sucesos inexplicables. Una presencia asociada a una sonrisa parece seguirla.",
+    "2022-09-30",
   ],
   [
     "hereditary",
@@ -148,6 +192,7 @@ const peliculas = [
     2018,
     ["Terror", "Drama"],
     "Tras la muerte de la matriarca, una familia descubre señales de una herencia siniestra. El duelo y los secretos los arrastran hacia acontecimientos cada vez más aterradores.",
+    "2018-06-08",
   ],
   [
     "carrie",
@@ -155,6 +200,7 @@ const peliculas = [
     1976,
     ["Terror", "Drama"],
     "Una adolescente sometida al acoso escolar y al control de su madre descubre poderes telequinéticos. Una humillación durante el baile escolar desencadena consecuencias terribles.",
+    "1976-11-03",
   ],
   [
     "senales",
@@ -162,6 +208,7 @@ const peliculas = [
     2002,
     ["Ciencia ficción", "Thriller"],
     "Una familia encuentra extrañas figuras en sus campos de maíz. Los sucesos que siguen ponen a prueba su unión y su manera de interpretar lo desconocido.",
+    "2002-08-02",
   ],
   [
     "akira",
@@ -169,6 +216,7 @@ const peliculas = [
     1988,
     ["Animación", "Ciencia ficción", "Acción"],
     "En Neo-Tokio, un joven desarrolla poderes después de un encuentro con un experimento secreto. Su amigo intenta salvarlo mientras la ciudad se acerca al desastre.",
+    "1988-07-16",
   ],
   [
     "destino-final",
@@ -176,6 +224,7 @@ const peliculas = [
     2000,
     ["Terror", "Thriller"],
     "Una premonición permite que varios pasajeros eviten una tragedia aérea. Sin embargo, pronto descubren que escapar una vez no significa estar a salvo.",
+    "2000-03-17",
   ],
   [
     "the-craft",
@@ -183,6 +232,7 @@ const peliculas = [
     1996,
     ["Terror", "Fantasía"],
     "Una estudiante se une a tres compañeras interesadas en la brujería. Cuando sus rituales comienzan a funcionar, el poder amenaza con romper su amistad.",
+    "1996-05-03",
   ],
   [
     "megamente",
@@ -190,6 +240,7 @@ const peliculas = [
     2010,
     ["Animación", "Comedia", "Acción"],
     "Un supervillano logra derrotar a su gran rival y descubre que su vida ha perdido sentido. La creación de un nuevo héroe lo obliga a reconsiderar quién quiere ser.",
+    "2010-11-05",
   ],
   [
     "midsommar",
@@ -197,6 +248,7 @@ const peliculas = [
     2019,
     ["Terror", "Drama"],
     "Una pareja viaja con sus amigos a una comunidad sueca para participar en una celebración. Bajo la luz constante del verano, las tradiciones revelan un lado inquietante.",
+    "2019-07-03",
   ],
   [
     "perdida",
@@ -204,6 +256,7 @@ const peliculas = [
     2014,
     ["Thriller", "Drama", "Crimen"],
     "La desaparición de Amy convierte a su esposo en el centro de una investigación y del interés mediático. Las apariencias de su matrimonio comienzan a desmoronarse.",
+    "2014-10-03",
   ],
   [
     "pacific-rim",
@@ -211,165 +264,15 @@ const peliculas = [
     2013,
     ["Ciencia ficción", "Acción", "Aventura"],
     "La humanidad combate a criaturas gigantes mediante robots pilotados en pareja. Un antiguo piloto y una nueva compañera se unen a una misión decisiva.",
+    "2013-07-12",
   ],
-];
-
-const series = [
-  [
-    "avatar",
-    "Avatar: The Last Airbender",
-    2005,
-    ["Animación", "Fantasía", "Aventura"],
-    "Aang despierta en un mundo marcado por la guerra. Con ayuda de sus amigos, debe dominar los cuatro elementos y asumir su responsabilidad como Avatar.",
-  ],
-  [
-    "invincible",
-    "Invincible",
-    2021,
-    ["Animación", "Acción", "Ciencia ficción"],
-    "Mark Grayson comienza a desarrollar superpoderes y quiere seguir los pasos de su padre. Su formación como héroe pronto revela una realidad mucho más compleja.",
-  ],
-  [
-    "malcolm",
-    "Malcolm el de en medio",
-    2000,
-    ["Comedia"],
-    "Un niño de inteligencia excepcional intenta sobrevivir a los problemas de su peculiar familia. La escuela, sus hermanos y sus padres convierten cada día en un desafío.",
-  ],
-  [
-    "mob-psycho",
-    "Mob Psycho 100",
-    2016,
-    ["Animación", "Acción", "Comedia"],
-    "Un adolescente con enormes poderes psíquicos busca una vida normal. Mientras aprende a expresar sus emociones, enfrenta espíritus y personas que quieren aprovecharse de él.",
-  ],
-  [
-    "evangelion",
-    "Neon Genesis Evangelion",
-    1995,
-    ["Animación", "Ciencia ficción", "Drama"],
-    "Shinji es llamado a pilotar un Evangelion para combatir misteriosas amenazas. Su misión lo enfrenta tanto a los enemigos como a sus propios conflictos.",
-  ],
-  [
-    "south-park",
-    "South Park",
-    1997,
-    ["Animación", "Comedia"],
-    "Cuatro niños viven situaciones absurdas en un pequeño pueblo de Colorado. Sus aventuras satirizan la cultura, la política y los conflictos de la vida cotidiana.",
-  ],
-  [
-    "rick-y-morty",
-    "Rick y Morty",
-    2013,
-    ["Animación", "Ciencia ficción", "Comedia"],
-    "Un científico impredecible arrastra a su nieto a viajes por mundos y dimensiones. Sus experimentos alteran constantemente la vida de toda la familia.",
-  ],
-  [
-    "un-show-mas",
-    "Un show más",
-    2010,
-    ["Animación", "Comedia", "Fantasía"],
-    "Mordecai y Rigby trabajan en un parque y buscan cualquier excusa para divertirse. Sus decisiones suelen convertir tareas simples en aventuras extraordinarias.",
-  ],
-  [
-    "monster",
-    "Monster",
-    2004,
-    ["Animación", "Thriller", "Crimen"],
-    "Un cirujano salva la vida de un niño y años después descubre las consecuencias de aquella decisión. Su búsqueda de la verdad lo lleva tras un peligroso asesino.",
-  ],
-  [
-    "hora-de-aventura",
-    "Hora de aventura",
-    2010,
-    ["Animación", "Fantasía", "Aventura"],
-    "Finn y Jake recorren la Tierra de Ooo ayudando a sus habitantes. Entre criaturas extrañas y reinos fantásticos, descubren secretos de su mundo y de sí mismos.",
-  ],
-  [
-    "better-call-saul",
-    "Better Call Saul",
-    2015,
-    ["Drama", "Crimen"],
-    "Jimmy McGill intenta abrirse camino como abogado. Sus decisiones personales y profesionales lo acercan poco a poco a la identidad de Saul Goodman.",
-  ],
-  [
-    "breaking-bad",
-    "Breaking Bad",
-    2008,
-    ["Drama", "Crimen", "Thriller"],
-    "Un profesor de química comienza a fabricar drogas después de recibir un diagnóstico devastador. Su alianza con un antiguo alumno transforma su vida y la de su familia.",
-  ],
-  [
-    "the-office",
-    "The Office",
-    2005,
-    ["Comedia"],
-    "Un equipo de oficina es seguido por cámaras que documentan su rutina. Las ocurrencias de su jefe y las relaciones entre compañeros convierten el trabajo en una comedia cotidiana.",
-  ],
-  [
-    "mas-alla-del-jardin",
-    "Más allá del jardín",
-    2014,
-    ["Animación", "Fantasía", "Aventura"],
-    "Dos hermanos se pierden en un bosque misterioso e intentan regresar a casa. En su camino encuentran personajes extraños y una presencia que los acecha.",
-  ],
-  [
-    "arcane",
-    "Arcane",
-    2021,
-    ["Animación", "Acción", "Fantasía"],
-    "Dos hermanas quedan enfrentadas en un conflicto entre ciudades divididas por la desigualdad. La tecnología y la ambición transforman sus destinos.",
-  ],
-  [
-    "death-note",
-    "Death Note",
-    2006,
-    ["Animación", "Thriller", "Fantasía"],
-    "Un estudiante encuentra una libreta capaz de provocar la muerte de las personas cuyos nombres escribe. Su idea de justicia inicia un duelo con un brillante investigador.",
-  ],
-  [
-    "hunter-x-hunter",
-    "Hunter x Hunter",
-    2011,
-    ["Animación", "Acción", "Aventura"],
-    "Gon decide convertirse en cazador para encontrar a su padre. Durante el viaje forma amistades y enfrenta pruebas que revelan un mundo tan fascinante como peligroso.",
-  ],
-  [
-    "shingeki",
-    "Shingeki no Kyojin",
-    2013,
-    ["Animación", "Acción", "Drama"],
-    "La humanidad vive protegida por enormes murallas frente a los titanes. Tras una devastadora invasión, un grupo de jóvenes se une a la lucha y descubre secretos sobre su mundo.",
-  ],
-  [
-    "the-boys",
-    "The Boys",
-    2019,
-    ["Acción", "Ciencia ficción", "Drama"],
-    "Un grupo intenta exponer a los superhéroes que abusan de su poder. Su enfrentamiento con una poderosa corporación revela el lado oscuro de la fama y la influencia.",
-  ],
-  [
-    "el-mentalista",
-    "El mentalista",
-    2008,
-    ["Crimen", "Drama", "Thriller"],
-    "Patrick Jane utiliza su capacidad de observación para colaborar en investigaciones criminales. Mientras resuelve casos, persigue al responsable de una tragedia personal.",
-  ],
-
-  [
-    "avatar-pelicula",
-    "Avatar: El último maestro aire",
-    2026,
-    ["Animación", "Fantasía", "Aventura"],
-    "Una aventura de Aang en el mundo de los cuatro elementos.",
-  ],
-
   [
     "actividad-paranormal",
     "Actividad Paranormal",
     2007,
     ["Terror", "Thriller"],
     "Una pareja comienza a experimentar sucesos extraños en su casa. Para descubrir qué ocurre, instala cámaras que registran acontecimientos cada vez más aterradores.",
+    "2007-10-14",
   ],
   [
     "cars",
@@ -377,13 +280,7 @@ const series = [
     2006,
     ["Animación", "Comedia", "Aventura"],
     "Rayo McQueen, un automóvil de carreras, termina accidentalmente en Radiador Springs. Allí descubre que la amistad y el compañerismo son más importantes que ganar.",
-  ],
-  [
-    "f1",
-    "F1",
-    2025,
-    ["Acción", "Drama"],
-    "Un antiguo piloto de Fórmula 1 regresa a las pistas para ayudar a una escudería en dificultades. Junto a un joven compañero, enfrenta los desafíos de la competición.",
+    "2006-06-09",
   ],
   [
     "inactividad-paranormal",
@@ -391,13 +288,7 @@ const series = [
     2014,
     ["Comedia", "Terror"],
     "Malcolm intenta comenzar una nueva vida, pero pronto vuelve a enfrentarse a fenómenos sobrenaturales. Una serie de situaciones absurdas transforma el terror en comedia.",
-  ],
-  [
-    "obsession",
-    "Obsession",
-    2025,
-    ["Terror", "Romance"],
-    "Un joven desea desesperadamente que su amor sea correspondido, pero su deseo desencadena consecuencias sobrenaturales inquietantes.",
+    "2014-04-18",
   ],
   [
     "paddington",
@@ -405,6 +296,7 @@ const series = [
     2014,
     ["Comedia", "Aventura", "Fantasía"],
     "Un pequeño oso llega a Londres buscando un nuevo hogar. La familia Brown lo recibe y juntos viven aventuras llenas de humor y amistad.",
+    "2014-11-28",
   ],
   [
     "rec",
@@ -412,342 +304,353 @@ const series = [
     2007,
     ["Terror", "Thriller"],
     "Una reportera y su camarógrafo acompañan a unos bomberos durante una emergencia. Al entrar en un edificio, descubren que están atrapados ante una amenaza desconocida.",
+    "2007-11-23",
   ],
-
 ];
-// Excepciones: nombres de imágenes diferentes al identificador.
-// Los títulos que no aparecen aquí usan automáticamente:
-// posters/identificador.jpg y fondos/identificador.jpg
+
+// Cada fila de series contiene:
+// identificador, título, año, géneros, sinopsis y temporadas.
+const series = [
+  [
+    "avatar",
+    "Avatar: The Last Airbender",
+    2005,
+    ["Animación", "Fantasía", "Aventura"],
+    "Aang despierta en un mundo marcado por la guerra. Con ayuda de sus amigos, debe dominar los cuatro elementos y asumir su responsabilidad como Avatar.",
+    [
+      { numero: 1, titulo: "Libro 1: Agua", episodios: 20 },
+      { numero: 2, titulo: "Libro 2: Tierra", episodios: 20 },
+      { numero: 3, titulo: "Libro 3: Fuego", episodios: 21 },
+    ],
+  ],
+  [
+    "invincible",
+    "Invincible",
+    2021,
+    ["Animación", "Acción", "Ciencia ficción"],
+    "Mark Grayson comienza a desarrollar superpoderes y quiere seguir los pasos de su padre. Su formación como héroe pronto revela una realidad mucho más compleja.",
+    [
+      { numero: 1, titulo: "Temporada 1", episodios: 8 },
+      { numero: 2, titulo: "Temporada 2", episodios: 8 },
+      { numero: 3, titulo: "Temporada 3", episodios: 8 },
+    ],
+  ],
+  [
+    "malcolm",
+    "Malcolm el de en medio",
+    2000,
+    ["Comedia"],
+    "Un niño de inteligencia excepcional intenta sobrevivir a los problemas de su peculiar familia. La escuela, sus hermanos y sus padres convierten cada día en un desafío.",
+    [
+      { numero: 1, titulo: "Temporada 1", episodios: 16 },
+      { numero: 2, titulo: "Temporada 2", episodios: 25 },
+      { numero: 3, titulo: "Temporada 3", episodios: 22 },
+      { numero: 4, titulo: "Temporada 4", episodios: 22 },
+      { numero: 5, titulo: "Temporada 5", episodios: 22 },
+      { numero: 6, titulo: "Temporada 6", episodios: 22 },
+      { numero: 7, titulo: "Temporada 7", episodios: 22 },
+    ],
+  ],
+  [
+    "mob-psycho",
+    "Mob Psycho 100",
+    2016,
+    ["Animación", "Acción", "Comedia"],
+    "Un adolescente con enormes poderes psíquicos busca una vida normal. Mientras aprende a expresar sus emociones, enfrenta espíritus y personas que quieren aprovecharse de él.",
+    [
+      { numero: 1, titulo: "Temporada 1", episodios: 12 },
+      { numero: 2, titulo: "Temporada 2", episodios: 13 },
+      { numero: 3, titulo: "Temporada 3", episodios: 12 },
+    ],
+  ],
+  [
+    "evangelion",
+    "Neon Genesis Evangelion",
+    1995,
+    ["Animación", "Ciencia ficción", "Drama"],
+    "Shinji es llamado a pilotar un Evangelion para combatir misteriosas amenazas. Su misión lo enfrenta tanto a los enemigos como a sus propios conflictos.",
+    [
+      { numero: 1, titulo: "Temporada 1: Génesis", episodios: 26 },
+      { numero: 2, titulo: "Edición Director's Cut", episodios: 4 },
+    ],
+  ],
+  [
+    "south-park",
+    "South Park",
+    1997,
+    ["Animación", "Comedia"],
+    "Cuatro niños viven situaciones absurdas en un pequeño pueblo de Colorado. Sus aventuras satirizan la cultura, la política y los conflictos de la vida cotidiana.",
+    [
+      { numero: 1, titulo: "Temporada 1", episodios: 13 },
+      { numero: 2, titulo: "Temporada 2", episodios: 18 },
+      { numero: 3, titulo: "Temporada 3", episodios: 17 },
+    ],
+  ],
+  [
+    "rick-y-morty",
+    "Rick y Morty",
+    2013,
+    ["Animación", "Ciencia ficción", "Comedia"],
+    "Un científico impredecible arrastra a su nieto a viajes por mundos y dimensiones. Sus experimentos alteran constantemente la vida de toda la familia.",
+    [
+      { numero: 1, titulo: "Temporada 1", episodios: 11 },
+      { numero: 2, titulo: "Temporada 2", episodios: 10 },
+      { numero: 3, titulo: "Temporada 3", episodios: 10 },
+      { numero: 4, titulo: "Temporada 4", episodios: 10 },
+    ],
+  ],
+  [
+    "un-show-mas",
+    "Un show más",
+    2010,
+    ["Animación", "Comedia", "Fantasía"],
+    "Mordecai y Rigby trabajan en un parque y buscan cualquier excusa para divertirse. Sus decisiones suelen convertir tareas simples en aventuras extraordinarias.",
+    [
+      { numero: 1, titulo: "Temporada 1", episodios: 12 },
+      { numero: 2, titulo: "Temporada 2", episodios: 28 },
+      { numero: 3, titulo: "Temporada 3", episodios: 40 },
+    ],
+  ],
+  [
+    "monster",
+    "Monster",
+    2004,
+    ["Animación", "Thriller", "Crimen"],
+    "Un cirujano salva la vida de un niño y años después descubre las consecuencias de aquella decisión. Su búsqueda de la verdad lo lleva tras un peligroso asesino.",
+    [
+      { numero: 1, titulo: "Parte 1: Düsseldorf", episodios: 37 },
+      { numero: 2, titulo: "Parte 2: Praga", episodios: 37 },
+    ],
+  ],
+  [
+    "hora-de-aventura",
+    "Hora de aventura",
+    2010,
+    ["Animación", "Fantasía", "Aventura"],
+    "Finn y Jake recorren la Tierra de Ooo ayudando a sus habitantes. Entre criaturas extrañas y reinos fantásticos, descubren secretos de su mundo y de sí mismos.",
+    [
+      { numero: 1, titulo: "Temporada 1", episodios: 26 },
+      { numero: 2, titulo: "Temporada 2", episodios: 26 },
+      { numero: 3, titulo: "Temporada 3", episodios: 26 },
+    ],
+  ],
+  [
+    "better-call-saul",
+    "Better Call Saul",
+    2015,
+    ["Drama", "Crimen"],
+    "Jimmy McGill intenta abrirse camino como abogado. Sus decisiones personales y profesionales lo acercan poco a poco a la identidad de Saul Goodman.",
+    [
+      { numero: 1, titulo: "Temporada 1", episodios: 10 },
+      { numero: 2, titulo: "Temporada 2", episodios: 10 },
+      { numero: 3, titulo: "Temporada 3", episodios: 10 },
+      { numero: 4, titulo: "Temporada 4", episodios: 10 },
+      { numero: 5, titulo: "Temporada 5", episodios: 10 },
+      { numero: 6, titulo: "Temporada 6", episodios: 13 },
+    ],
+  ],
+  [
+    "breaking-bad",
+    "Breaking Bad",
+    2008,
+    ["Drama", "Crimen", "Thriller"],
+    "Un profesor de química comienza a fabricar drogas después de recibir un diagnóstico devastador. Su alianza con un antiguo alumno transforma su vida y la de su familia.",
+    [
+      { numero: 1, titulo: "Temporada 1", episodios: 7 },
+      { numero: 2, titulo: "Temporada 2", episodios: 13 },
+      { numero: 3, titulo: "Temporada 3", episodios: 13 },
+      { numero: 4, titulo: "Temporada 4", episodios: 13 },
+      { numero: 5, titulo: "Temporada 5", episodios: 16 },
+    ],
+  ],
+  [
+    "the-office",
+    "The Office",
+    2005,
+    ["Comedia"],
+    "Un equipo de oficina es seguido por cámaras que documentan su rutina. Las ocurrencias de su jefe y las relaciones entre compañeros convierten el trabajo en una comedia cotidiana.",
+    [
+      { numero: 1, titulo: "Temporada 1", episodios: 6 },
+      { numero: 2, titulo: "Temporada 2", episodios: 22 },
+      { numero: 3, titulo: "Temporada 3", episodios: 25 },
+    ],
+  ],
+  [
+    "mas-alla-del-jardin",
+    "Más allá del jardín",
+    2014,
+    ["Animación", "Fantasía", "Aventura"],
+    "Dos hermanos se pierden en un bosque misterioso e intentan regresar a casa. En su camino encuentran personajes extraños y una presencia que los acecha.",
+    [
+      { numero: 1, titulo: "Capítulos 1 - 5", episodios: 5 },
+      { numero: 2, titulo: "Capítulos 6 - 10", episodios: 5 },
+    ],
+  ],
+  [
+    "arcane",
+    "Arcane",
+    2021,
+    ["Animación", "Acción", "Fantasía"],
+    "Dos hermanas quedan enfrentadas en un conflicto entre ciudades divididas por la desigualdad. La tecnología y la ambición transforman sus destinos.",
+    [
+      { numero: 1, titulo: "Temporada 1", episodios: 9 },
+      { numero: 2, titulo: "Temporada 2", episodios: 9 },
+    ],
+  ],
+  [
+    "death-note",
+    "Death Note",
+    2006,
+    ["Animación", "Thriller", "Fantasía"],
+    "Un estudiante encuentra una libreta capaz de provocar la muerte de las personas cuyos nombres escribe. Su idea de justicia inicia un duelo con un brillante investigador.",
+    [
+      { numero: 1, titulo: "Arco 1: L vs Kira", episodios: 25 },
+      { numero: 2, titulo: "Arco 2: Near y Mello", episodios: 12 },
+    ],
+  ],
+  [
+    "hunter-x-hunter",
+    "Hunter x Hunter",
+    2011,
+    ["Animación", "Acción", "Aventura"],
+    "Gon decide convertirse en cazador para encontrar a su padre. Durante el viaje forma amistades y enfrenta pruebas que revelan un mundo tan fascinante como peligroso.",
+    [
+      { numero: 1, titulo: "Examen del Cazador", episodios: 26 },
+      { numero: 2, titulo: "Torre Celestial", episodios: 12 },
+      { numero: 3, titulo: "Ciudad Yorkshin", episodios: 22 },
+      { numero: 4, titulo: "Greed Island", episodios: 17 },
+      { numero: 5, titulo: "Hormigas Quimera", episodios: 61 },
+    ],
+  ],
+  [
+    "shingeki",
+    "Shingeki no Kyojin",
+    2013,
+    ["Animación", "Acción", "Drama"],
+    "La humanidad vive protegida por enormes murallas frente a los titanes. Tras una devastadora invasión, un grupo de jóvenes se une a la lucha y descubre secretos sobre su mundo.",
+    [
+      { numero: 1, titulo: "Temporada 1", episodios: 25 },
+      { numero: 2, titulo: "Temporada 2", episodios: 12 },
+      { numero: 3, titulo: "Temporada 3", episodios: 22 },
+      { numero: 4, titulo: "Temporada Final", episodios: 28 },
+    ],
+  ],
+  [
+    "the-boys",
+    "The Boys",
+    2019,
+    ["Acción", "Ciencia ficción", "Drama"],
+    "Un grupo intenta exponer a los superhéroes que abusan de su poder. Su enfrentamiento con una poderosa corporación revela el lado oscuro de la fama y la influencia.",
+    [
+      { numero: 1, titulo: "Temporada 1", episodios: 8 },
+      { numero: 2, titulo: "Temporada 2", episodios: 8 },
+      { numero: 3, titulo: "Temporada 3", episodios: 8 },
+      { numero: 4, titulo: "Temporada 4", episodios: 8 },
+    ],
+  ],
+  [
+    "el-mentalista",
+    "El mentalista",
+    2008,
+    ["Crimen", "Drama", "Thriller"],
+    "Patrick Jane utiliza su capacidad de observación para colaborar en investigaciones criminales. Mientras resuelve casos, persigue al responsable de una tragedia personal.",
+    [
+      { numero: 1, titulo: "Temporada 1", episodios: 23 },
+      { numero: 2, titulo: "Temporada 2", episodios: 23 },
+      { numero: 3, titulo: "Temporada 3", episodios: 24 },
+    ],
+  ],
+];
 
 const archivosImagenes = {
-  // PELÍCULAS
-
-  "avatar-pelicula": {
-    poster: "EMA.jpg",
-    fondo: "avatar-aang.jpg",
-  },
-
-  "scream": {
-    poster: "scream.jpg",
-    fondo: "scream.jpg",
-  },
-
-  "whiplash": {
-    poster: "wiplash.jpg",
-    fondo: "wiplash.jpg",
-  },
-
-  "past-lives": {
-    poster: "past-lives.jpg",
-    fondo: "past-lives.jpg",
-  },
-
-  "paprika": {
-    poster: "paprika.jpg",
-    fondo: "paprika.jpg",
-  },
-
-  "fallen-angels": {
-    poster: "fallen-angels.jpg",
-    fondo: "FALLEN-ANGELS.jpg",
-  },
-
-  "nosferatu": {
-    poster: "nosferatu.jpg",
-    fondo: "nosferatu.jpg",
-  },
-
-  "fantastico-senor-zorro": {
-    poster: "fantastico-senor-zorro.jpg",
-    fondo: "EL-FANTASTICO-SEÑOR-ZORRO.jpg",
-  },
-
-  "donnie-darko": {
-    poster: "donnie-darko.jpg",
-    fondo: "donnie-darko.jpg",
-  },
-
-  "shrek2": {
-    poster: "shrek2.jpg",
-    fondo: "shrek2.jpg",
-  },
-
-  "macario": {
-    poster: "macario.jpg",
-    fondo: "macario.jpg",
-  },
-
-  "scott-pilgrim": {
-    poster: "scott-pilgrim.jpg",
-    fondo: "scott-pilgrim.jpg",
-  },
-
-  "supercool": {
-    poster: "supercool.jpg",
-    fondo: "supercool.jpg",
-  },
-
-  "perfect-blue": {
-    poster: "perfect-blue.jpg",
-    fondo: "perfect-blue.jpg",
-  },
-
-  "isla-de-perros": {
-    poster: "isla-de-perros.jpg",
-    fondo: "isla-de-perros.jpg",
-  },
-
-  "the-return-of-the-living-dead": {
-    poster: "TROTLD.jpg",
-    fondo: "TROTLD.jpg",
-  },
-
-  "el-resplandor": {
-    poster: "el-resplandor.jpg",
-    fondo: "el-resplandor.jpg",
-  },
-
-  "twilight": {
-    poster: "twilight.jpg",
-    fondo: "twilight.jpg",
-  },
-
-  "dead-poets-society": {
-    poster: "DPS.jpg",
-    fondo: "dps.jpg",
-  },
-
-  "mean-girls": {
-    poster: "mean-girls.jpg",
-    fondo: "mean-girls.jpg",
-  },
-
-  "sonrie": {
-    poster: "smile.jpg",
-    fondo: "smiles.jpg",
-  },
-
-  "hereditary": {
-    poster: "hereditary.jpg",
-    fondo: "HEREDITARY.jpg",
-  },
-
-  "carrie": {
-    poster: "CARRIE.jpg",
-    fondo: "carrie.jpg",
-  },
-
-  "senales": {
-    poster: "senales.jpg",
-    fondo: "senales.jpg",
-  },
-
-  "akira": {
-    poster: "akira.jpg",
-    fondo: "akira.jpg",
-  },
-
-  "destino-final": {
-    poster: "DF.jpg",
-    fondo: "DF.jpg",
-  },
-
-  "the-craft": {
-    poster: "the craft.jpg",
-    fondo: "the-craft.jpg",
-  },
-
-  "megamente": {
-    poster: "megamente.jpg",
-    fondo: "megamente.jpg",
-  },
-
-  "midsommar": {
-    poster: "midsommar.jpg",
-    fondo: "MIDDSOMMAR.jpg",
-  },
-
-  "perdida": {
-    poster: "perdida.jpg",
-    fondo: "perdida.jpg",
-  },
-
-  "pacific-rim": {
-    poster: "PR.jpg",
-    fondo: "PR.jpg",
-  },
-
-  // SERIES
-
-  "avatar": {
-    poster: "ATLA.jpg",
-    fondo: "ATLA.jpg",
-  },
-
-  "invincible": {
-    poster: "INVINCIBLE.jpg",
-    fondo: "invincible.jpg",
-  },
-
-  "malcolm": {
-    poster: "malcolm.jpg",
-    fondo: "malcolm.jpg",
-  },
-
-  "mob-psycho": {
-    poster: "mob.jpg",
-    fondo: "mob.jpg",
-  },
-
-  "evangelion": {
-    poster: "evangelion.jpg",
-    fondo: "EVANGELION.jpg",
-  },
-
-  "south-park": {
-    poster: "SP.jpg",
-    fondo: "sp.jpg",
-  },
-
-  "rick-y-morty": {
-    poster: "rick-and-morty.jpg",
-    fondo: "rick-and-morty.jpg",
-  },
-
-  "un-show-mas": {
-    poster: "un-show-mas.jpg",
-    fondo: "un-show-mas.jpg",
-  },
-
-  "monster": {
-    poster: "monster.jpg",
-    fondo: "monster.jpg",
-  },
-
-  "hora-de-aventura": {
-    poster: "hora-de-aventura.jpg",
-    fondo: "hora-de-aventura.jpg",
-  },
-
-  "better-call-saul": {
-    poster: "BCS.jpg",
-    fondo: "BCS.jpg",
-  },
-
-  "breaking-bad": {
-    poster: "breaking-bad.jpg",
-    fondo: "breaking-bad.jpg",
-  },
-
-  "the-office": {
-    poster: "the-office.jpg",
-    fondo: "the-office.jpg",
-  },
-
-  "mas-alla-del-jardin": {
-    poster: "MADJ.jpg",
-    fondo: "MADJ.jpg",
-  },
-
-  "arcane": {
-    poster: "ARCANE.jpg",
-    fondo: "arcane.jpg",
-  },
-
-  "death-note": {
-    poster: "dn.jpg",
-    fondo: "dn.jpg",
-  },
-
-  "hunter-x-hunter": {
-    poster: "hxh.jpg",
-    fondo: "hxh.jpg",
-  },
-
-  "shingeki": {
-    poster: "SNK.jpg",
-    fondo: "snk.jpg",
-  },
-
-  "the-boys": {
-    poster: "THE-BOYS.jpg",
-    fondo: "the-boys.jpg",
-  },
-
-  "el-mentalista": {
-    poster: "el-mentalista.jpg",
-    fondo: "el-mentalista.jpg",
-  },
-
-  "korra": {
-    poster: "TLOK.jpg",
-    fondo: "tlok.jpg",
-  },
-
-  "final-space": {
-    poster: "final-space.jpg",
-    fondo: "FINAL-SPACE.jpg",
-  },
-
-  "the-midnight-gospel": {
-    poster: "MG.jpg",
-    fondo: "MG.jpg",
-  },
-
-  "bojack-horseman": {
-    poster: "bojack-horsemna.jpg",
-    fondo: "bojack-horsemna.jpg",
-  },
-
-
-  "actividad-paranormal": {
-    poster: "PosterActividadPar.jpg",
-    fondo: "terrordif.jpg",
-  },
-
-  "cars": {
-    poster: "PosterCars.jpg",
-    fondo: "animadadif.jpg",
-  },
-
-  "f1": {
-    poster: "PosterF1.jpeg",
-    fondo: "acciondif.jpg",
-  },
-
-  "inactividad-paranormal": {
-    poster: "PosterInactividadPar.jpg",
-    fondo: "comediadif.jpg",
-  },
-
-  "obsession": {
-    poster: "PosterObsession.webp",
-    fondo: "terrordif.jpg",
-  },
-
-  "paddington": {
-    poster: "PosterPaddington.jpeg",
-    fondo: "comediadif.jpg",
-  },
-
-  "rec": {
-    poster: "PosterRec.jpeg",
-    fondo: "terrordif.jpg",
-  },
-
+  "avatar-pelicula": { poster: "EMA.jpg", fondo: "avatar-aang.jpg" },
+  "scream": { poster: "scream.jpg", fondo: "scream.jpg" },
+  "whiplash": { poster: "wiplash.jpg", fondo: "wiplash.jpg" },
+  "past-lives": { poster: "past-lives.jpg", fondo: "past-lives.jpg" },
+  "paprika": { poster: "paprika.jpg", fondo: "paprika.jpg" },
+  "fallen-angels": { poster: "fallen-angels.jpg", fondo: "FALLEN-ANGELS.jpg" },
+  "nosferatu": { poster: "nosferatu.jpg", fondo: "nosferatu.jpg" },
+  "fantastico-senor-zorro": { poster: "fantastico-senor-zorro.jpg", fondo: "EL-FANTASTICO-SEÑOR-ZORRO.jpg" },
+  "donnie-darko": { poster: "donnie-darko.jpg", fondo: "donnie-darko.jpg" },
+  "shrek2": { poster: "shrek2.jpg", fondo: "shrek2.jpg" },
+  "macario": { poster: "macario.jpg", fondo: "macario.jpg" },
+  "scott-pilgrim": { poster: "scott-pilgrim.jpg", fondo: "scott-pilgrim.jpg" },
+  "supercool": { poster: "supercool.jpg", fondo: "supercool.jpg" },
+  "perfect-blue": { poster: "perfect-blue.jpg", fondo: "perfect-blue.jpg" },
+  "isla-de-perros": { poster: "isla-de-perros.jpg", fondo: "isla-de-perros.jpg" },
+  "the-return-of-the-living-dead": { poster: "TROTLD.jpg", fondo: "TROTLD.jpg" },
+  "el-resplandor": { poster: "el-resplandor.jpg", fondo: "el-resplandor.jpg" },
+  "twilight": { poster: "twilight.jpg", fondo: "twilight.jpg" },
+  "dead-poets-society": { poster: "DPS.jpg", fondo: "dps.jpg" },
+  "mean-girls": { poster: "mean-girls.jpg", fondo: "mean-girls.jpg" },
+  "sonrie": { poster: "smile.jpg", fondo: "smiles.jpg" },
+  "hereditary": { poster: "hereditary.jpg", fondo: "HEREDITARY.jpg" },
+  "carrie": { poster: "CARRIE.jpg", fondo: "carrie.jpg" },
+  "senales": { poster: "senales.jpg", fondo: "senales.jpg" },
+  "akira": { poster: "akira.jpg", fondo: "akira.jpg" },
+  "destino-final": { poster: "DF.jpg", fondo: "DF.jpg" },
+  "the-craft": { poster: "the craft.jpg", fondo: "the-craft.jpg" },
+  "megamente": { poster: "megamente.jpg", fondo: "megamente.jpg" },
+  "midsommar": { poster: "midsommar.jpg", fondo: "MIDDSOMMAR.jpg" },
+  "perdida": { poster: "perdida.jpg", fondo: "perdida.jpg" },
+  "pacific-rim": { poster: "PR.jpg", fondo: "PR.jpg" },
+  "avatar": { poster: "ATLA.jpg", fondo: "ATLA.jpg" },
+  "invincible": { poster: "INVINCIBLE.jpg", fondo: "invincible.jpg" },
+  "malcolm": { poster: "malcolm.jpg", fondo: "malcolm.jpg" },
+  "mob-psycho": { poster: "mob.jpg", fondo: "mob.jpg" },
+  "evangelion": { poster: "evangelion.jpg", fondo: "EVANGELION.jpg" },
+  "south-park": { poster: "SP.jpg", fondo: "sp.jpg" },
+  "rick-y-morty": { poster: "rick-and-morty.jpg", fondo: "rick-and-morty.jpg" },
+  "un-show-mas": { poster: "un-show-mas.jpg", fondo: "un-show-mas.jpg" },
+  "monster": { poster: "monster.jpg", fondo: "monster.jpg" },
+  "hora-de-aventura": { poster: "hora-de-aventura.jpg", fondo: "hora-de-aventura.jpg" },
+  "better-call-saul": { poster: "BCS.jpg", fondo: "BCS.jpg" },
+  "breaking-bad": { poster: "breaking-bad.jpg", fondo: "breaking-bad.jpg" },
+  "the-office": { poster: "the-office.jpg", fondo: "the-office.jpg" },
+  "mas-alla-del-jardin": { poster: "MADJ.jpg", fondo: "MADJ.jpg" },
+  "arcane": { poster: "ARCANE.jpg", fondo: "arcane.jpg" },
+  "death-note": { poster: "dn.jpg", fondo: "dn.jpg" },
+  "hunter-x-hunter": { poster: "hxh.jpg", fondo: "hxh.jpg" },
+  "shingeki": { poster: "SNK.jpg", fondo: "snk.jpg" },
+  "the-boys": { poster: "THE-BOYS.jpg", fondo: "the-boys.jpg" },
+  "el-mentalista": { poster: "el-mentalista.jpg", fondo: "el-mentalista.jpg" },
+  "actividad-paranormal": { poster: "PosterActividadPar.jpg", fondo: "terrordif.jpg" },
+  "cars": { poster: "PosterCars.jpg", fondo: "animadadif.jpg" },
+  "f1": { poster: "PosterF1.jpeg", fondo: "acciondif.jpg" },
+  "inactividad-paranormal": { poster: "PosterInactividadPar.jpg", fondo: "comediadif.jpg" },
+  "obsession": { poster: "PosterObsession.webp", fondo: "terrordif.jpg" },
+  "paddington": { poster: "PosterPaddington.jpeg", fondo: "comediadif.jpg" },
+  "rec": { poster: "PosterRec.jpeg", fondo: "terrordif.jpg" },
 };
 
 function rutaImagen(carpeta, archivo) {
   return `/imagenes/${carpeta}/${encodeURIComponent(archivo)}`;
 }
 
+// Calcula si la película se estrenó hace menos de 8 meses
+export function esEstrenoRecienteVip(fechaEstreno) {
+  if (!fechaEstreno) return false;
+  const estreno = new Date(fechaEstreno + "T00:00:00");
+  if (Number.isNaN(estreno.getTime())) return false;
+  const hoy = new Date();
+  const limiteOchoMeses = new Date(
+    hoy.getFullYear(),
+    hoy.getMonth() - 8,
+    hoy.getDate()
+  );
+  return estreno > limiteOchoMeses;
+}
+
 function crearContenido(fila, tipo) {
-  const [id, titulo, anio, generos, sinopsis] = fila;
+  const [id, titulo, anio, generos, sinopsis, extra] = fila;
 
   const archivos = archivosImagenes[id] ?? {
     poster: `${id}.jpg`,
     fondo: `${id}.jpg`,
   };
+
+  const fechaEstreno = tipo === "Película" ? (extra || `${anio}-01-01`) : null;
+  const esEstrenoVip = tipo === "Película" && esEstrenoRecienteVip(fechaEstreno);
 
   return {
     id,
@@ -756,10 +659,13 @@ function crearContenido(fila, tipo) {
     tipo,
     generos,
     sinopsis,
-
+    fechaEstreno,
+    esEstrenoVip,
+    temporadas: tipo === "Serie"
+      ? (extra || [{ numero: 1, titulo: "Temporada 1", episodios: 10 }])
+      : [],
     calificacionGeneral: null,
     fuenteCalificacion: "",
-
     poster: rutaImagen("posters", archivos.poster),
     fondo: rutaImagen("fondos", archivos.fondo),
   };

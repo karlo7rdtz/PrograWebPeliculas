@@ -1,12 +1,121 @@
-
 const e = React.createElement;
 
+const TEMAS_COLOR = [
+    {
+        id: "morado-clasico",
+        nombre: "Morado Original (Por defecto)",
+        muestras: ["#1d1428", "#2d1b3d", "#513561", "#e8d2aa"],
+        vars: {
+            fondo: "#1d1428",
+            panel: "#261834",
+            tarjeta: "#312042",
+            borde: "#8a6d96",
+            acento: "#e8d2aa",
+            acentoTexto: "#241332",
+            texto: "#fff6dc",
+            textoSuave: "#cbbdd4"
+        }
+    },
+    {
+        id: "guinda-rosa",
+        nombre: "Guinda & Rosa Ahumado",
+        muestras: ["#160b10", "#2d131e", "#59253a", "#e6c3ce"],
+        vars: {
+            fondo: "#160b10",
+            panel: "#241019",
+            tarjeta: "#331724",
+            borde: "#7d3c54",
+            acento: "#e6c3ce",
+            acentoTexto: "#240d16",
+            texto: "#faedf1",
+            textoSuave: "#cfaab6"
+        }
+    },
+    {
+        id: "bosque-verde",
+        nombre: "Bosque Nocturno",
+        muestras: ["#1a1f16", "#1e3f20", "#345830", "#4a7856"],
+        vars: {
+            fondo: "#1a1f16",
+            panel: "#1e3f20",
+            tarjeta: "#284d2a",
+            borde: "#4a7856",
+            acento: "#b9d9be",
+            acentoTexto: "#132414",
+            texto: "#f1f7f1",
+            textoSuave: "#b6ccb9"
+        }
+    },
+    {
+        id: "khaki-tierra",
+        nombre: "Khaki & Ébano",
+        muestras: ["#12100e", "#30321c", "#4a4b2f", "#6b654b"],
+        vars: {
+            fondo: "#12100e",
+            panel: "#232415",
+            tarjeta: "#30321c",
+            borde: "#6b654b",
+            acento: "#d8cfa8",
+            acentoTexto: "#1c1b10",
+            texto: "#f5f2e6",
+            textoSuave: "#c4be9f"
+        }
+    },
+    {
+        id: "azul-prusia",
+        nombre: "Azul Prusia & Tinta",
+        muestras: ["#0c1821", "#1b2a41", "#324a5f", "#bfd3e6"],
+        vars: {
+            fondo: "#0c1821",
+            panel: "#132234",
+            tarjeta: "#1b2a41",
+            borde: "#324a5f",
+            acento: "#bfd3e6",
+            acentoTexto: "#0c1821",
+            texto: "#eef5fc",
+            textoSuave: "#9fb7cc"
+        }
+    },
+    {
+        id: "vino-adobe",
+        nombre: "Vino & Café Antiguo",
+        muestras: ["#24181a", "#261111", "#544938", "#696246"],
+        vars: {
+            fondo: "#24181a",
+            panel: "#291919",
+            tarjeta: "#362523",
+            borde: "#696246",
+            acento: "#d9ceb0",
+            acentoTexto: "#24181a",
+            texto: "#f6f0e4",
+            textoSuave: "#c4b9a3"
+        }
+    },
+    {
+        id: "prusia-naranja",
+        nombre: "Prusia & Ámbar Suave",
+        muestras: ["#0a111f", "#14213d", "#d9a05b", "#e5e5e5"],
+        vars: {
+            fondo: "#0a111f",
+            panel: "#131f38",
+            tarjeta: "#1b2b4d",
+            borde: "#486296",
+            acento: "#d9a05b",
+            acentoTexto: "#101726",
+            texto: "#f4f6fa",
+            textoSuave: "#c7d0e0"
+        }
+    }
+];
+
 const datosIniciales = {
+    id: "perfil-principal",
     nombre: "Usuario",
-    foto: "/imagenes/perfiles/FotoPerfil.jpeg",
+    foto: "/imagenes/perfiles/perfil-defecto.jpg",
     pelicula: "Fantastic Mr. Fox",
     serie: "Avatar The Last Airbender",
-
+    esPremium: false,
+    tema: "morado-clasico",
     imagenFavoritos: "/imagenes/perfiles/Favoritos.jpeg",
     imagenLista: "/imagenes/perfiles/Lista.jpeg",
     imagenResenas: "/imagenes/perfiles/Reseñas.jpeg"
@@ -15,40 +124,101 @@ const datosIniciales = {
 const accesosActividad = [
     {
         campo: "imagenFavoritos",
+        numero: "01",
         nombre: "FAVORITOS",
         descripcion: "Tus historias preferidas",
         enlace: "/?vista=favoritos",
+        iconoGenerico: "♥"
     },
     {
         campo: "imagenLista",
+        numero: "02",
         nombre: "MI LISTA",
         descripcion: "Historias que quieres descubrir",
         enlace: "/?vista=lista",
+        iconoGenerico: "☰"
     },
     {
         campo: "imagenResenas",
+        numero: "03",
         nombre: "RESEÑAS",
         descripcion: "Tus películas calificadas",
         enlace: "/?vista=calificadas",
+        iconoGenerico: "★"
     }
 ];
 
-function Perfil() {
+function inyectarEstilosTemaPerfil(temaObj) {
+    let etiqueta = document.getElementById("tema-global-perfil");
+    if (!etiqueta) {
+        etiqueta = document.createElement("style");
+        etiqueta.id = "tema-global-perfil";
+        document.head.appendChild(etiqueta);
+    }
+    const v = temaObj.vars;
+    etiqueta.textContent = `
+        body, .pagina-perfil {
+            background: ${v.fondo} !important;
+            color: ${v.texto} !important;
+        }
+        .portada-perfil {
+            background: radial-gradient(circle at top right, ${v.tarjeta}, ${v.fondo} 75%) !important;
+        }
+        .tarjeta-reparto, .rueda-tarjeta, .modal-editar {
+            background: ${v.panel} !important;
+            border-color: ${v.borde} !important;
+            color: ${v.texto} !important;
+        }
+        .rueda-tarjeta.posicion-centro {
+            background: ${v.tarjeta} !important;
+            border-color: ${v.acento} !important;
+        }
+        .editar, .boton-explorar, .boton-guardar {
+            background: ${v.acento} !important;
+            border-color: ${v.acento} !important;
+            color: ${v.acentoTexto} !important;
+        }
+        .explorar-perfil, .flecha-rueda, .boton-cancelar {
+            border-color: ${v.borde} !important;
+            color: ${v.texto} !important;
+        }
+        .foto-perfil, .rueda-imagen {
+            border-color: ${v.acento} !important;
+        }
+        .reparto-tipo, .portada-superior, .rueda-descripcion, .subtitulo-editor {
+            color: ${v.textoSuave} !important;
+        }
+    `;
+}
 
+function sincronizarConListaPerfiles(perfilActualizado) {
+    try {
+        localStorage.setItem("perfilUsuario", JSON.stringify(perfilActualizado));
+        const lista = JSON.parse(localStorage.getItem("perfilesUsuarios") || "[]");
+        if (Array.isArray(lista) && lista.length > 0) {
+            const nuevaLista = lista.map((item) =>
+                item.id === perfilActualizado.id ? { ...item, ...perfilActualizado } : item
+            );
+            localStorage.setItem("perfilesUsuarios", JSON.stringify(nuevaLista));
+        }
+    } catch {}
+}
+
+function Perfil() {
     const [perfil, setPerfil] = React.useState(() => {
         try {
             const datos = localStorage.getItem("perfilUsuario");
-
             if (datos) {
-                return {
-                    ...datosIniciales,
-                    ...JSON.parse(datos)
-                };
+                const parsed = JSON.parse(datos);
+                if (!parsed.esPremium) {
+                    parsed.foto = "/imagenes/perfiles/perfil-defecto.jpg";
+                    parsed.tema = "morado-clasico";
+                }
+                return { ...datosIniciales, ...parsed };
             }
         } catch (error) {
             console.log("Error al cargar el perfil.");
         }
-
         return datosIniciales;
     });
 
@@ -58,10 +228,15 @@ function Perfil() {
     const [procesando, setProcesando] = React.useState(false);
     const [indiceActivo, setIndiceActivo] = React.useState(1);
 
+    React.useEffect(() => {
+        const temaId = perfil.esPremium ? (perfil.tema || "morado-clasico") : "morado-clasico";
+        const temaEncontrado = TEMAS_COLOR.find(t => t.id === temaId) || TEMAS_COLOR[0];
+        inyectarEstilosTemaPerfil(temaEncontrado);
+    }, [perfil.tema, perfil.esPremium]);
+
     function girarRueda(direccion) {
         setIndiceActivo(anterior => {
             const total = accesosActividad.length;
-
             return (anterior + direccion + total) % total;
         });
     }
@@ -72,12 +247,9 @@ function Perfil() {
 
     function posicionTarjeta(indice) {
         const diferencia =
-            (indice - indiceActivo + accesosActividad.length)
-            % accesosActividad.length;
-
+            (indice - indiceActivo + accesosActividad.length) % accesosActividad.length;
         if (diferencia === 0) return "centro";
         if (diferencia === 1) return "derecha";
-
         return "izquierda";
     }
 
@@ -89,7 +261,6 @@ function Perfil() {
 
     function cancelarEdicion() {
         if (procesando) return;
-
         setEditando(false);
         setError("");
     }
@@ -102,8 +273,11 @@ function Perfil() {
     }
 
     function cambiarImagen(campo, evento) {
+        if (!perfil.esPremium) {
+            setError("La personalización de imágenes es exclusiva para perfiles VIP.");
+            return;
+        }
         const archivo = evento.target.files[0];
-
         if (!archivo) return;
 
         if (!archivo.type.startsWith("image/")) {
@@ -120,67 +294,35 @@ function Perfil() {
         setProcesando(true);
 
         const lector = new FileReader();
-
         lector.onload = function() {
             const imagen = new Image();
-
             imagen.onload = function() {
                 try {
-                    const maximo = 800;
-
+                    const maximo = 360;
                     const escala = Math.min(
                         1,
-                        maximo / Math.max(
-                            imagen.width,
-                            imagen.height
-                        )
+                        maximo / Math.max(imagen.width, imagen.height)
                     );
+                    const ancho = Math.max(1, Math.round(imagen.width * escala));
+                    const alto = Math.max(1, Math.round(imagen.height * escala));
 
-                    const ancho = Math.max(
-                        1,
-                        Math.round(imagen.width * escala)
-                    );
-
-                    const alto = Math.max(
-                        1,
-                        Math.round(imagen.height * escala)
-                    );
-
-                    const canvas =
-                        document.createElement("canvas");
-
+                    const canvas = document.createElement("canvas");
                     canvas.width = ancho;
                     canvas.height = alto;
 
                     const contexto = canvas.getContext("2d");
+                    if (!contexto) throw new Error("No se pudo procesar.");
 
-                    if (!contexto) {
-                        throw new Error("No se pudo procesar.");
-                    }
-
-                    contexto.fillStyle = "#ffffff";
+                    contexto.fillStyle = "#160d20";
                     contexto.fillRect(0, 0, ancho, alto);
+                    contexto.drawImage(imagen, 0, 0, ancho, alto);
 
-                    contexto.drawImage(
-                        imagen,
-                        0,
-                        0,
-                        ancho,
-                        alto
-                    );
-
-                    const resultado = canvas.toDataURL(
-                        "image/jpeg",
-                        0.7
-                    );
-
+                    const resultado = canvas.toDataURL("image/jpeg", 0.72);
                     cambiarCampo(campo, resultado);
                     setError("");
-
-                } catch (error) {
+                } catch {
                     setError("No se pudo procesar la imagen.");
                 }
-
                 setProcesando(false);
             };
 
@@ -202,7 +344,6 @@ function Perfil() {
 
     function guardarCambios(evento) {
         evento.preventDefault();
-
         if (procesando) return;
 
         if (!formulario.nombre.trim()) {
@@ -214,49 +355,32 @@ function Perfil() {
             ...formulario,
             nombre: formulario.nombre.trim(),
             pelicula: formulario.pelicula.trim(),
-            serie: formulario.serie.trim()
+            serie: formulario.serie.trim(),
+            foto: perfil.esPremium ? formulario.foto : "/imagenes/perfiles/perfil-defecto.jpg",
+            tema: perfil.esPremium ? (formulario.tema || "morado-clasico") : "morado-clasico"
         };
 
         try {
-            localStorage.setItem(
-                "perfilUsuario",
-                JSON.stringify(nuevosDatos)
-            );
-
+            sincronizarConListaPerfiles(nuevosDatos);
             setPerfil(nuevosDatos);
             setEditando(false);
             setError("");
-
-        } catch (error) {
-            setError(
-                "No se pudieron guardar los cambios. " +
-                "Utiliza imágenes más pequeñas."
-            );
+        } catch {
+            setError("No se pudieron guardar los cambios. Utiliza imágenes más pequeñas.");
         }
     }
 
     function campoTexto(campo, etiqueta) {
         return e(
             "div",
-            {
-                className: "campo-formulario",
-                key: campo
-            },
-
-            e(
-                "label",
-                { htmlFor: campo },
-                etiqueta
-            ),
-
+            { className: "campo-formulario", key: campo },
+            e("label", { htmlFor: campo }, etiqueta),
             e("input", {
                 id: campo,
                 type: "text",
                 value: formulario[campo] || "",
                 maxLength: campo === "nombre" ? 40 : 100,
-
-                onChange: evento =>
-                    cambiarCampo(campo, evento.target.value)
+                onChange: evento => cambiarCampo(campo, evento.target.value)
             })
         );
     }
@@ -264,39 +388,33 @@ function Perfil() {
     function campoImagen(campo, etiqueta) {
         return e(
             "div",
-            {
-                className: "campo-imagen-actividad",
-                key: campo
-            },
-
+            { className: "campo-imagen-actividad", key: campo },
             e("img", {
-                src: formulario[campo],
+                src: formulario[campo] || "/imagenes/perfiles/perfil-defecto.jpg",
                 alt: "Vista previa de " + etiqueta,
-                className: "vista-actividad"
+                className: "vista-actividad",
+                onError: (ev) => {
+                    ev.currentTarget.src = "/imagenes/perfiles/perfil-defecto.jpg";
+                }
             }),
-
             e(
                 "div",
                 { className: "campo-formulario" },
-
-                e(
-                    "label",
-                    { htmlFor: campo },
-                    etiqueta
-                ),
-
+                e("label", { htmlFor: campo }, etiqueta),
                 e("input", {
                     id: campo,
                     type: "file",
                     accept: "image/*",
-                    disabled: procesando,
-
-                    onChange: evento =>
-                        cambiarImagen(campo, evento)
+                    disabled: procesando || !perfil.esPremium,
+                    onChange: evento => cambiarImagen(campo, evento)
                 })
             )
         );
     }
+
+    const fotoMostrar = perfil.esPremium
+        ? (perfil.foto || "/imagenes/perfiles/FotoPerfil.jpeg")
+        : "/imagenes/perfiles/perfil-defecto.jpg";
 
     return e(
         React.Fragment,
@@ -305,27 +423,19 @@ function Perfil() {
         e(
             "section",
             { className: "portada-perfil" },
-
             e(
                 "div",
                 { className: "portada-contenido" },
-
                 e(
-                    "p",
-                    { className: "portada-superior" },
-                    "UNA HISTORIA PROTAGONIZADA POR"
+                    "span",
+                    { className: "etiqueta-estreno" },
+                    perfil.esPremium ? "★ MIEMBRO VIP · PERSONALIZACIÓN ACTIVA" : "PLAN GRATUITO (TEMPORADA 1)"
                 ),
-
-                e(
-                    "h1",
-                    { className: "nombre-perfil" },
-                    perfil.nombre
-                ),
-
+                e("p", { className: "portada-superior" }, "UNA HISTORIA PROTAGONIZADA POR"),
+                e("h1", { className: "nombre-perfil" }, perfil.nombre),
                 e(
                     "div",
                     { className: "portada-acciones" },
-
                     e(
                         "button",
                         {
@@ -333,85 +443,71 @@ function Perfil() {
                             className: "editar",
                             onClick: abrirEditor
                         },
-                        "✎ EDITAR PERFIL"
+                        perfil.esPremium ? "✎ PERSONALIZAR PERFIL" : "✎ EDITAR PERFIL"
                     ),
-
+                    e(
+                        "a",
+                        {
+                            href: "/?cambiarPerfil=1",
+                            className: "explorar-perfil"
+                        },
+                        "⇄ CAMBIAR DE PERFIL"
+                    ),
+                    !perfil.esPremium && e(
+                        "a",
+                        {
+                            href: "/?vip=1",
+                            className: "explorar-perfil"
+                        },
+                        "★ DESBLOQUEAR VIP"
+                    )
                 )
             ),
-
             e(
                 "div",
                 { className: "portada-imagen" },
-
                 e("img", {
-                    src: perfil.foto,
+                    src: fotoMostrar,
                     alt: "Foto de perfil",
-                    className: "foto-perfil"
+                    className: "foto-perfil",
+                    onError: (ev) => {
+                        ev.currentTarget.src = "/imagenes/perfiles/perfil-defecto.jpg";
+                    }
                 }),
-
+                e(
+                    "span",
+                    { className: "placa-foto" },
+                    perfil.esPremium ? "PASE COMPLETO VIP" : "ESPECTADOR GRATUITO"
+                )
             ),
-
-            e("div", {
-                className: "linea-escena",
-                "aria-hidden": true
-            })
+            e("div", { className: "linea-escena", "aria-hidden": true })
         ),
 
         e(
             "section",
             { className: "seccion-reparto" },
-
-            e(
-                "h2",
-                { className: "titulo-seccion" },
-                "MIS HISTORIAS FAVORITAS"
-            ),
-
+            e("h2", { className: "titulo-seccion" }, "MIS HISTORIAS FAVORITAS"),
             e(
                 "div",
                 { className: "reparto-contenedor" },
-
                 e(
                     "article",
                     { className: "tarjeta-reparto" },
-
                     e(
                         "div",
                         null,
-
-                        e(
-                            "p",
-                            { className: "reparto-tipo" },
-                            "PELÍCULA FAVORITA"
-                        ),
-
-                        e(
-                            "h3",
-                            null,
-                            perfil.pelicula || "Sin seleccionar"
-                        )
+                        e("p", { className: "reparto-tipo" }, "PELÍCULA FAVORITA"),
+                        e("h3", null, perfil.pelicula || "Sin seleccionar")
                     )
                 ),
-
                 e(
                     "article",
                     { className: "tarjeta-reparto" },
-
                     e(
                         "div",
                         null,
-
-                        e(
-                            "p",
-                            { className: "reparto-tipo" },
-                            "SERIE FAVORITA"
-                        ),
-
-                        e(
-                            "h3",
-                            null,
-                            perfil.serie || "Sin seleccionar"
-                        )
+                        e("p", { className: "reparto-tipo" }, "SERIE FAVORITA"),
+                        e("h3", null, perfil.serie || "Sin seleccionar")
                     )
                 )
             )
@@ -420,25 +516,16 @@ function Perfil() {
         e(
             "section",
             { className: "seccion-actividad" },
-
-            e(
-                "h2",
-                { className: "titulo-seccion" },
-                "MI ACTIVIDAD"
-            ),
-
+            e("h2", { className: "titulo-seccion" }, "MI ACTIVIDAD"),
             e(
                 "div",
                 { className: "rueda-cine" },
-
                 e(
                     "div",
                     { className: "rueda-encabezado" },
-
                     e(
                         "div",
                         { className: "rueda-controles" },
-
                         e(
                             "button",
                             {
@@ -449,7 +536,6 @@ function Perfil() {
                             },
                             "❮"
                         ),
-
                         e(
                             "button",
                             {
@@ -462,18 +548,11 @@ function Perfil() {
                         )
                     )
                 ),
-
                 e(
                     "div",
                     { className: "escenario-rueda" },
-
-                    e("div", {
-                        className: "rueda-fondo",
-                        "aria-hidden": true
-                    }),
-
+                    e("div", { className: "rueda-fondo", "aria-hidden": true }),
                     accesosActividad.map((acceso, indice) => {
-
                         const posicion = posicionTarjeta(indice);
                         const activa = posicion === "centro";
 
@@ -481,53 +560,42 @@ function Perfil() {
                             "div",
                             {
                                 key: acceso.campo,
-
-                                className:
-                                    "rueda-tarjeta posicion-" + posicion,
-
-                                onClick: activa
-                                    ? undefined
-                                    : () => seleccionarTarjeta(indice),
-
-                            onKeyDown: evento => {
-                                if (evento.key === "Enter" || evento.key === " ") {
-                                    evento.preventDefault();
-                                    window.location.href = acceso.enlace;
-                                }
+                                className: "rueda-tarjeta posicion-" + posicion,
+                                onClick: activa ? undefined : () => seleccionarTarjeta(indice),
+                                onKeyDown: evento => {
+                                    if (evento.key === "Enter" || evento.key === " ") {
+                                        evento.preventDefault();
+                                        window.location.href = acceso.enlace;
+                                    }
+                                },
+                                role: "link",
+                                tabIndex: 0,
+                                "aria-label": activa ? undefined : "Seleccionar " + acceso.nombre
                             },
-
-                            role: "link",
-                            tabIndex: 0,
-
-                                "aria-label": activa
-                                    ? undefined
-                                    : "Seleccionar " + acceso.nombre
-                            },
-
-                            e(
-                                "span",
-                                { className: "numero-tarjeta" },
-                                acceso.numero
-                            ),
-
-                            e("img", {
-                                src: perfil[acceso.campo],
-                                alt: acceso.nombre,
-                                className: "rueda-imagen"
-                            }),
-
-                            e(
-                                "h3",
-                                null,
-                                acceso.nombre
-                            ),
-
-                            e(
-                                "p",
-                                { className: "rueda-descripcion" },
-                                acceso.descripcion
-                            ),
-
+                            e("span", { className: "numero-tarjeta" }, acceso.numero),
+                            perfil.esPremium
+                                ? e("img", {
+                                    src: perfil[acceso.campo] || "/imagenes/perfiles/Favoritos.jpeg",
+                                    alt: acceso.nombre,
+                                    className: "rueda-imagen"
+                                })
+                                : e(
+                                    "div",
+                                    {
+                                        className: "rueda-imagen",
+                                        style: {
+                                            display: "grid",
+                                            placeItems: "center",
+                                            fontSize: "48px",
+                                            background: "#352245",
+                                            color: "#e8d2aa",
+                                            margin: "0 auto"
+                                        }
+                                    },
+                                    acceso.iconoGenerico
+                                ),
+                            e("h3", null, acceso.nombre),
+                            e("p", { className: "rueda-descripcion" }, acceso.descripcion),
                             activa
                                 ? e(
                                     "a",
@@ -535,50 +603,33 @@ function Perfil() {
                                         href: acceso.enlace,
                                         className: "boton-explorar",
                                         onClick: (evento) => {
-                                        evento.stopPropagation();
+                                            evento.stopPropagation();
                                         }
                                     },
                                     "EXPLORAR"
                                 )
                                 : e(
                                     "span",
-                                    {
-                                        className: "rueda-seleccionar"
-                                    },
+                                    { className: "rueda-seleccionar" },
                                     "SELECCIONAR"
                                 )
                         );
                     })
                 ),
-
                 e(
                     "div",
                     { className: "indicadores-rueda" },
-
                     accesosActividad.map((acceso, indice) =>
-                        e(
-                            "button",
-                            {
-                                key: acceso.campo,
-                                type: "button",
-
-                                className:
-                                    "punto-rueda " +
-                                    (indice === indiceActivo
-                                        ? "punto-activo"
-                                        : ""),
-
-                                "aria-label":
-                                    "Seleccionar " + acceso.nombre,
-
-                                "aria-pressed":
-                                    indice === indiceActivo,
-
+                        e("button", {
+                            key: acceso.campo,
+                            type: "button",
+                            className: "punto-rueda " + (indice === indiceActivo ? "punto-activo" : ""),
+                            "aria-label": "Seleccionar " + acceso.nombre,
+                            "aria-pressed": indice === indiceActivo,
                             onClick: () => {
                                 window.location.href = acceso.enlace;
-                            },
                             }
-                        )
+                        })
                     )
                 )
             )
@@ -588,31 +639,19 @@ function Perfil() {
             "div",
             {
                 className: "fondo-modal",
-
                 onMouseDown: evento => {
                     if (evento.target === evento.currentTarget) {
                         cancelarEdicion();
                     }
                 }
             },
-
             e(
                 "form",
-                {
-                    className: "modal-editar",
-                    onSubmit: guardarCambios
-                },
-
+                { className: "modal-editar", onSubmit: guardarCambios },
                 e(
                     "div",
                     { className: "modal-encabezado" },
-
-                    e(
-                        "h2",
-                        null,
-                        "EDITAR PERFIL"
-                    ),
-
+                    e("h2", null, perfil.esPremium ? "PERSONALIZAR PERFIL VIP" : "EDITAR PERFIL"),
                     e(
                         "button",
                         {
@@ -625,85 +664,116 @@ function Perfil() {
                     )
                 ),
 
-                e(
-                    "h3",
-                    { className: "subtitulo-editor" },
-                    "FOTO DE PERFIL"
-                ),
-
-                campoImagen(
-                    "foto",
-                    "Cambiar foto de perfil"
-                ),
-
-                e(
-                    "h3",
-                    { className: "subtitulo-editor" },
-                    "DATOS DEL ESPECTADOR"
-                ),
-
+                e("h3", { className: "subtitulo-editor" }, "DATOS DEL ESPECTADOR"),
                 campoTexto("nombre", "Nombre de usuario"),
                 campoTexto("pelicula", "Película favorita"),
                 campoTexto("serie", "Serie favorita"),
 
-                e(
-                    "h3",
-                    { className: "subtitulo-editor" },
-                    "IMÁGENES DE MI ACTIVIDAD"
-                ),
-
-                campoImagen(
-                    "imagenFavoritos",
-                    "Imagen de Favoritos"
-                ),
-
-                campoImagen(
-                    "imagenLista",
-                    "Imagen de Mi lista"
-                ),
-
-                campoImagen(
-                    "imagenResenas",
-                    "Imagen de Reseñas"
-                ),
-
-                procesando && e(
-                    "p",
-                    { className: "mensaje-cargando" },
-                    "Procesando imagen..."
-                ),
-
-                error && e(
-                    "p",
+                !perfil.esPremium && e(
+                    "div",
                     {
-                        className: "mensaje-error",
-                        role: "alert"
+                        style: {
+                            padding: "16px",
+                            margin: "16px 0",
+                            border: "1px solid #e8d2aa",
+                            borderRadius: "10px",
+                            background: "#2d193d"
+                        }
                     },
-                    error
+                    e(
+                        "p",
+                        { style: { margin: "0 0 12px", fontSize: "14px", color: "#fff1d4" } },
+                        "🔒 En el plan gratuito tienes el ícono base y los símbolos genéricos (♥ / ☰ / ★). Hazte VIP para cambiar la paleta de colores de TODO el catálogo y personalizar tu foto y portadas."
+                    ),
+                    e(
+                        "a",
+                        {
+                            href: "/?vip=1",
+                            className: "boton-guardar",
+                            style: { display: "inline-block", textDecoration: "none", fontSize: "13px" }
+                        },
+                        "★ ACTIVAR MEMBRESÍA VIP"
+                    )
                 ),
 
+                perfil.esPremium && e(
+                    React.Fragment,
+                    null,
+                    e("h3", { className: "subtitulo-editor" }, "COLORIMETRÍA DE TODO EL CATÁLOGO (VIP)"),
+                    e(
+                        "div",
+                        {
+                            style: {
+                                display: "grid",
+                                gridTemplateColumns: "repeat(auto-fill, minmax(195px, 1fr))",
+                                gap: "10px",
+                                marginBottom: "18px"
+                            }
+                        },
+                        TEMAS_COLOR.map(tema => {
+                            const seleccionado = (formulario.tema || "morado-clasico") === tema.id;
+                            return e(
+                                "button",
+                                {
+                                    key: tema.id,
+                                    type: "button",
+                                    onClick: () => cambiarCampo("tema", tema.id),
+                                    style: {
+                                        display: "flex",
+                                        flexDirection: "column",
+                                        gap: "8px",
+                                        padding: "10px 12px",
+                                        borderRadius: "10px",
+                                        border: seleccionado ? "2px solid #fff6dc" : "1px solid #755b82",
+                                        background: tema.vars.panel,
+                                        color: tema.vars.texto,
+                                        textAlign: "left",
+                                        cursor: "pointer"
+                                    }
+                                },
+                                e(
+                                    "div",
+                                    { style: { display: "flex", gap: "5px" } },
+                                    tema.muestras.map(hex =>
+                                        e("span", {
+                                            key: hex,
+                                            style: {
+                                                width: "18px",
+                                                height: "18px",
+                                                borderRadius: "50%",
+                                                backgroundColor: hex,
+                                                border: "1px solid #ffffff55"
+                                            }
+                                        })
+                                    )
+                                ),
+                                e("strong", { style: { fontSize: "12px" } }, tema.nombre)
+                            );
+                        })
+                    ),
+
+                    e("h3", { className: "subtitulo-editor" }, "FOTO DE PERFIL (VIP)"),
+                    campoImagen("foto", "Subir foto personalizada"),
+
+                    e("h3", { className: "subtitulo-editor" }, "IMÁGENES DE MI ACTIVIDAD (VIP)"),
+                    campoImagen("imagenFavoritos", "Imagen de Favoritos"),
+                    campoImagen("imagenLista", "Imagen de Mi lista"),
+                    campoImagen("imagenResenas", "Imagen de Reseñas")
+                ),
+
+                procesando && e("p", { className: "mensaje-cargando" }, "Procesando imagen..."),
+                error && e("p", { className: "mensaje-error", role: "alert" }, error),
                 e(
                     "div",
                     { className: "botones-formulario" },
-
                     e(
                         "button",
-                        {
-                            type: "submit",
-                            className: "boton-guardar",
-                            disabled: procesando
-                        },
+                        { type: "submit", className: "boton-guardar", disabled: procesando },
                         "GUARDAR CAMBIOS"
                     ),
-
                     e(
                         "button",
-                        {
-                            type: "button",
-                            className: "boton-cancelar",
-                            disabled: procesando,
-                            onClick: cancelarEdicion
-                        },
+                        { type: "button", className: "boton-cancelar", disabled: procesando, onClick: cancelarEdicion },
                         "CANCELAR"
                     )
                 )
@@ -715,7 +785,5 @@ function Perfil() {
 const contenedor = document.getElementById("perfil-react");
 
 if (contenedor) {
-    ReactDOM.createRoot(contenedor).render(
-        e(Perfil)
-    );
+    ReactDOM.createRoot(contenedor).render(e(Perfil));
 }

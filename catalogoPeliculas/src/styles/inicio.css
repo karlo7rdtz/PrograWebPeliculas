@@ -468,8 +468,18 @@
   box-shadow:
     11px 14px 0 -6px #7a5890,
     22px 26px 0 -12px #453052,
-    0 22px 45px #0009;
+    0 22px 45px #0009; }
+
+    /*////////////////////////////////////////linea gregada///////////////////////////////////////////*/
+    .posicion-activa .cartel-visual,
+.posicion-cartel:hover .cartel-visual {
+  box-shadow:
+    12px 16px 24px rgba(115, 91, 152, 0.6),
+    0 8px 18px rgba(69, 39, 123, 0.5);
+  transition: box-shadow 0.35s ease, transform 0.35s ease;
 }
+
+ /*////////////////////////////////////////linea gregada///////////////////////////////////////////*/
 
 .posicion-cartel:hover .cartel-visual {
   opacity: 1;
@@ -1271,4 +1281,797 @@
   .detalle-columna .detalle-poster {
     width: 140px;
   }
+}
+
+/*bloque agregado al ultimo jejeje*/
+
+/* =========================================================
+   SELECTOR DE PERFILES, TEMPORADAS Y MODAL VIP
+========================================================= */
+
+.cine-perfiles-pantalla {
+  position: relative;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 160px 24px 60px;
+  background: radial-gradient(circle at 50% 25%, #371e4b, #1b1228 70%);
+  color: #fff6dc;
+  text-align: center;
+}
+
+.cine-perfiles-contenedor {
+  position: relative;
+  z-index: 2;
+  max-width: 960px;
+  width: 100%;
+}
+
+.cine-perfiles-titulo {
+  margin: 8px 0 42px;
+  font-family: "Longreach", Impact, sans-serif;
+  font-size: clamp(38px, 5vw, 68px);
+  font-weight: 400;
+  letter-spacing: 2px;
+}
+
+.cine-perfiles-lista {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 28px;
+}
+
+.cine-perfil-tarjeta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 185px;
+  padding: 20px 14px;
+  border: 1px solid #7d628c;
+  border-radius: 18px;
+  background: #251733cc;
+  color: #fff6dc;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.cine-perfil-tarjeta:hover {
+  transform: translateY(-6px);
+  border-color: #f3d5a5;
+  box-shadow: 0 18px 36px #0009;
+}
+
+.cine-perfil-marco {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  border: 3px solid #e8d2aa;
+  overflow: hidden;
+  background: #35223f;
+}
+
+.cine-perfil-marco img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cine-perfil-mas {
+  display: grid;
+  place-items: center;
+  font-size: 46px;
+  color: #e8d2aa;
+  border-style: dashed;
+}
+
+.cine-perfil-insignia {
+  position: absolute;
+  bottom: 0;
+  inset-inline: 0;
+  padding: 2px 0;
+  background: #e8d2aa;
+  color: #241332;
+  font-size: 10px;
+  font-weight: bold;
+}
+
+.cine-perfil-tarjeta strong {
+  font-family: "Lokeya", Georgia, serif;
+  font-size: 20px;
+  font-weight: 400;
+}
+
+.cine-perfil-tarjeta small {
+  color: #cbbdd4;
+  font-size: 12px;
+}
+
+.cine-perfil-form {
+  max-width: 440px;
+  margin: 36px auto 0;
+  padding: 26px;
+  border: 1px solid #9b74a6;
+  border-radius: 18px;
+  background: #241633;
+  text-align: left;
+}
+
+.cine-perfil-form h2 {
+  margin: 0 0 18px;
+  font-family: "Longreach", Impact, sans-serif;
+  font-size: 32px;
+  font-weight: 400;
+}
+
+.cine-perfil-form label span,
+.cine-avatares-selector span {
+  display: block;
+  margin-bottom: 8px;
+  color: #e8d2aa;
+  font-size: 13px;
+}
+
+.cine-perfil-form input {
+  width: 100%;
+  padding: 12px 14px;
+  margin-bottom: 18px;
+  border: 1px solid #8c6d99;
+  border-radius: 10px;
+  background: #191024;
+  color: #fff6dc;
+}
+
+.cine-avatares-selector div {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.cine-avatares-selector button {
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  overflow: hidden;
+  background: transparent;
+}
+
+.cine-avatares-selector button.avatar-elegido {
+  border-color: #f3d5a5;
+  transform: scale(1.08);
+}
+
+.cine-avatares-selector img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cine-perfil-form-acciones,
+.vip-acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.cine-perfil-form-acciones button,
+.vip-acciones button {
+  padding: 11px 20px;
+  border-radius: 25px;
+  border: 1px solid #9e7fa8;
+  background: transparent;
+  color: #fff6dc;
+}
+
+.cine-boton-crema {
+  background: #e8d2aa !important;
+  border-color: #e8d2aa !important;
+  color: #241332 !important;
+  font-weight: bold;
+}
+
+.cine-badge-vip {
+  padding: 2px 8px;
+  border-radius: 12px;
+  background: #e8d2aa;
+  color: #241332;
+  font-size: 10px;
+  font-weight: bold;
+}
+
+/* PANEL DE TEMPORADAS EN DETALLE DE SERIE */
+
+.panel-temporadas {
+  margin: 24px 0;
+  padding: 18px;
+  border: 1px solid #8a6d96;
+  border-radius: 12px;
+  background: #1b1126cc;
+}
+
+.temporadas-encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.temporadas-encabezado label {
+  font-family: "Lokeya", Georgia, serif;
+  font-size: 20px;
+  color: #f3d5a5;
+}
+
+.temporadas-encabezado select {
+  padding: 9px 14px;
+  border: 1px solid #d3bd88;
+  border-radius: 6px;
+  background: #251733;
+  color: #fff6dc;
+}
+
+.lista-episodios {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 8px;
+}
+
+.episodio-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid #6b5278;
+  border-radius: 8px;
+  background: #291a38;
+  color: #fff6dc;
+  font-size: 13px;
+}
+
+.episodio-item:hover {
+  border-color: #e8d2aa;
+  background: #3b264f;
+}
+
+.episodio-item small {
+  color: #cbbdd4;
+  font-size: 11px;
+}
+
+.temporada-bloqueada-aviso {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #2b1838;
+}
+
+.temporada-bloqueada-aviso p {
+  margin: 0;
+  font-size: 14px;
+  color: #f3d5a5;
+}
+
+.cine-banner-reproduccion {
+  padding: 10px 14px;
+  border-left: 3px solid #e8d2aa;
+  background: #2b1b3b;
+  color: #fff6dc;
+  font-size: 14px;
+}
+
+/* MODAL VIP */
+
+.cine-modal-vip {
+  position: relative;
+  width: min(520px, 100%);
+  padding: 34px;
+  border: 2px solid #e8d2aa;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #372247, #1c1129);
+  color: #fff6dc;
+  box-shadow: 0 30px 90px #000c;
+}
+
+.cine-modal-vip h2 {
+  margin: 6px 0 10px;
+  font-family: "Longreach", Impact, sans-serif;
+  font-size: 42px;
+  font-weight: 400;
+}
+
+.vip-subtitulo {
+  margin: 0 0 20px;
+  color: #d9c8e0;
+  font-size: 14px;
+}
+
+.vip-planes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.vip-planes button {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  border: 1px solid #8a6d96;
+  border-radius: 12px;
+  background: #241532;
+  color: #fff6dc;
+  text-align: left;
+}
+
+.vip-planes button.plan-activo {
+  border: 2px solid #e8d2aa;
+  background: #3d2650;
+}
+
+.vip-campos {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.vip-campos label span {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: #e8d2aa;
+}
+
+.vip-campos input {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #8c6d99;
+  border-radius: 8px;
+  background: #170e22;
+  color: #fff6dc;
+}
+
+.vip-fila-doble {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.vip-error {
+  margin: 0 0 14px;
+  color: #ffb4b4;
+  font-size: 13px;
+}
+
+/* =========================================================
+   VARIABLES DE COLORIMETRÍA DINÁMICA + MENÚ LATERAL AL 100%
+========================================================= */
+
+:root {
+  --tema-fondo: #1d1428;
+  --tema-panel: #261834;
+  --tema-tarjeta: #312042;
+  --tema-borde: #8a6d96;
+  --tema-acento: #e8d2aa;
+  --tema-acento-texto: #241332;
+  --tema-texto: #fff6dc;
+  --tema-texto-suave: #cbbdd4;
+}
+
+/* Menú lateral izquierdo proporcionado (caben los 6 botones al 100% de zoom) */
+.cine-menu {
+  padding: 14px 8px !important;
+  gap: 8px !important;
+  justify-content: space-between !important;
+}
+
+.cine-menu .cine-usuario {
+  gap: 4px !important;
+  margin-bottom: 0 !important;
+}
+
+.cine-menu .cine-avatar {
+  width: 50px !important;
+  height: 50px !important;
+}
+
+.cine-menu .cine-usuario span {
+  font-size: 12px !important;
+  max-width: 76px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cine-menu nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px !important;
+}
+
+.cine-menu nav button {
+  padding: 5px 4px !important;
+  gap: 3px !important;
+  font-size: 11px !important;
+  min-height: 52px !important;
+}
+
+.cine-menu .cine-icono {
+  width: 32px !important;
+  height: 32px !important;
+}
+
+.cine-menu .cine-icono svg {
+  width: 20px !important;
+  height: 20px !important;
+}
+
+.cine-menu .estrella-menu {
+  font-size: 20px !important;
+  line-height: 1 !important;
+}
+
+/* ETIQUETA EN CARTEL PARA ESTRENOS < 8 MESES */
+.etiqueta-estreno-vip {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 3;
+  padding: 4px 9px;
+  border-radius: 20px;
+  background: var(--tema-acento);
+  color: var(--tema-acento-texto);
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 0.6px;
+  box-shadow: 0 4px 12px #0008;
+}
+
+/* PANTALLA DE PERFILES */
+.cine-perfiles-pantalla {
+  position: relative;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 150px 24px 60px;
+  background: radial-gradient(circle at 50% 25%, #371e4b, #1b1228 70%);
+  color: #fff6dc;
+  text-align: center;
+}
+
+.cine-perfiles-contenedor {
+  position: relative;
+  z-index: 2;
+  max-width: 960px;
+  width: 100%;
+}
+
+.cine-perfiles-titulo {
+  margin: 8px 0 38px;
+  font-family: "Longreach", Impact, sans-serif;
+  font-size: clamp(36px, 5vw, 66px);
+  font-weight: 400;
+  letter-spacing: 2px;
+}
+
+.cine-perfiles-lista {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 24px;
+}
+
+.cine-perfil-tarjeta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 185px;
+  padding: 18px 14px;
+  border: 1px solid #7d628c;
+  border-radius: 18px;
+  background: #251733cc;
+  color: #fff6dc;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.cine-perfil-tarjeta:hover {
+  transform: translateY(-6px);
+  border-color: #f3d5a5;
+  box-shadow: 0 18px 36px #0009;
+}
+
+.cine-perfil-marco {
+  position: relative;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  border: 3px solid #e8d2aa;
+  overflow: hidden;
+  background: #35223f;
+}
+
+.cine-perfil-marco img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cine-perfil-mas {
+  display: grid;
+  place-items: center;
+  font-size: 44px;
+  color: #e8d2aa;
+  border-style: dashed;
+}
+
+.cine-perfil-insignia {
+  position: absolute;
+  bottom: 0;
+  inset-inline: 0;
+  padding: 2px 0;
+  background: #e8d2aa;
+  color: #241332;
+  font-size: 10px;
+  font-weight: bold;
+}
+
+.cine-perfil-tarjeta strong {
+  font-family: "Lokeya", Georgia, serif;
+  font-size: 19px;
+  font-weight: 400;
+}
+
+.cine-perfil-tarjeta small {
+  color: #cbbdd4;
+  font-size: 11px;
+}
+
+.cine-perfil-form {
+  max-width: 440px;
+  margin: 32px auto 0;
+  padding: 24px;
+  border: 1px solid #9b74a6;
+  border-radius: 18px;
+  background: #241633;
+  text-align: left;
+}
+
+.cine-perfil-form h2 {
+  margin: 0 0 8px;
+  font-family: "Longreach", Impact, sans-serif;
+  font-size: 30px;
+  font-weight: 400;
+}
+
+.cine-perfil-nota {
+  margin: 0 0 16px;
+  font-size: 13px;
+  color: #cbbdd4;
+}
+
+.cine-perfil-form label span {
+  display: block;
+  margin-bottom: 8px;
+  color: #e8d2aa;
+  font-size: 13px;
+}
+
+.cine-perfil-form input {
+  width: 100%;
+  padding: 11px 14px;
+  margin-bottom: 18px;
+  border: 1px solid #8c6d99;
+  border-radius: 10px;
+  background: #191024;
+  color: #fff6dc;
+}
+
+.cine-perfil-form-acciones,
+.vip-acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.cine-perfil-form-acciones button,
+.vip-acciones button {
+  padding: 10px 18px;
+  border-radius: 25px;
+  border: 1px solid var(--tema-borde);
+  background: transparent;
+  color: var(--tema-texto);
+}
+
+.cine-boton-crema {
+  background: var(--tema-acento) !important;
+  border-color: var(--tema-acento) !important;
+  color: var(--tema-acento-texto) !important;
+  font-weight: bold;
+}
+
+.cine-badge-vip {
+  padding: 1px 6px;
+  border-radius: 10px;
+  background: var(--tema-acento);
+  color: var(--tema-acento-texto);
+  font-size: 9px;
+  font-weight: bold;
+}
+
+/* PANEL DE TEMPORADAS Y BLOQUEOS VIP */
+.panel-temporadas {
+  margin: 22px 0;
+  padding: 16px;
+  border: 1px solid var(--tema-borde);
+  border-radius: 12px;
+  background: var(--tema-panel);
+}
+
+.temporadas-encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.temporadas-encabezado label {
+  font-family: "Lokeya", Georgia, serif;
+  font-size: 20px;
+  color: var(--tema-acento);
+}
+
+.temporadas-encabezado select {
+  padding: 8px 12px;
+  border: 1px solid var(--tema-acento);
+  border-radius: 6px;
+  background: var(--tema-tarjeta);
+  color: var(--tema-texto);
+}
+
+.lista-episodios {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 8px;
+}
+
+.episodio-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 11px;
+  border: 1px solid var(--tema-borde);
+  border-radius: 8px;
+  background: var(--tema-tarjeta);
+  color: var(--tema-texto);
+  font-size: 13px;
+}
+
+.episodio-item:hover {
+  border-color: var(--tema-acento);
+}
+
+.episodio-item small {
+  color: var(--tema-texto-suave);
+  font-size: 11px;
+}
+
+.temporada-bloqueada-aviso {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--tema-acento);
+  border-radius: 8px;
+  background: var(--tema-tarjeta);
+}
+
+.temporada-bloqueada-aviso p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--tema-texto);
+}
+
+.cine-banner-reproduccion {
+  padding: 10px 14px;
+  border-left: 3px solid var(--tema-acento);
+  background: var(--tema-tarjeta);
+  color: var(--tema-texto);
+  font-size: 14px;
+}
+
+/* MODAL VIP */
+.cine-modal-vip {
+  position: relative;
+  width: min(520px, 100%);
+  padding: 30px;
+  border: 2px solid var(--tema-acento);
+  border-radius: 18px;
+  background: linear-gradient(145deg, var(--tema-tarjeta), var(--tema-fondo));
+  color: var(--tema-texto);
+  box-shadow: 0 30px 90px #000c;
+}
+
+.cine-modal-vip h2 {
+  margin: 6px 0 10px;
+  font-family: "Longreach", Impact, sans-serif;
+  font-size: 40px;
+  font-weight: 400;
+}
+
+.vip-subtitulo {
+  margin: 0 0 18px;
+  color: var(--tema-texto-suave);
+  font-size: 13px;
+}
+
+.vip-planes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.vip-planes button {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px;
+  border: 1px solid var(--tema-borde);
+  border-radius: 12px;
+  background: var(--tema-panel);
+  color: var(--tema-texto);
+  text-align: left;
+}
+
+.vip-planes button.plan-activo {
+  border: 2px solid var(--tema-acento);
+  background: var(--tema-tarjeta);
+}
+
+.vip-campos {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.vip-campos label span {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 12px;
+  color: var(--tema-acento);
+}
+
+.vip-campos input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--tema-borde);
+  border-radius: 8px;
+  background: var(--tema-fondo);
+  color: var(--tema-texto);
+}
+
+.vip-fila-doble {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.vip-error {
+  margin: 0 0 12px;
+  color: #ffb4b4;
+  font-size: 13px;
 }
