@@ -224,6 +224,27 @@ export default function Inicio() {
   const [tarjetaCvv, setTarjetaCvv] = useState("");
   const [errorVip, setErrorVip] = useState("");
 
+  const [compraIndividual, setCompraIndividual] = useState(null);
+  const [comprasUsuario, setComprasUsuario] = useState(() =>
+    leerDatoGuardado("historialCompras", [])
+  );
+
+  async function registrarMovimientoCompra(nuevoRegistro) {
+    const actualizada = [nuevoRegistro, ...comprasUsuario];
+    setComprasUsuario(actualizada);
+    localStorage.setItem("historialCompras", JSON.stringify(actualizada));
+
+    try {
+      await fetch("http://localhost:3000/api/compras", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(nuevoRegistro),
+      });
+    } catch {
+      // Si el backend aún no está encendido, queda guardado en localStorage
+    }
+  }
+
   const [temporadaActiva, setTemporadaActiva] = useState(1);
   const [episodioReproduciendo, setEpisodioReproduciendo] = useState("");
 
@@ -286,7 +307,7 @@ export default function Inicio() {
     seleccionarPerfil(creado);
   }
 
-  function confirmarMembresia(e) {
+  async function confirmarMembresia(e) {
     e.preventDefault();
     const digitos = tarjetaNumero.replace(/\s+/g, "");
     if (tarjetaNombre.trim().length < 3) {
@@ -305,6 +326,43 @@ export default function Inicio() {
       setErrorVip("Ingresa un CVV válido de 3 o 4 dígitos.");
       return;
     }
+
+    const fechaHoy = new Date().toLocaleDateString("es-MX", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
+
+    if (compraIndividual) {
+      await registrarMovimientoCompra({
+        id: "comp-" + Date.now(),
+        usuarioId: usuario.id,
+        contenidoId: compraIndividual.id,
+        titulo: compraIndividual.titulo,
+        tipo: `${compraIndividual.tipo} individual`,
+        monto: compraIndividual.tipo === "Serie" ? 149 : 79,
+        fecha: fechaHoy,
+      });
+
+      setCompraIndividual(null);
+      setModalVip(false);
+      setErrorVip("");
+      return;
+    }
+
+    const montoPlan = planVip === "anual" ? 899 : 99;
+    const nombrePlan =
+      planVip === "anual" ? "Membresía Anual VIP" : "Membresía Mensual VIP";
+
+    await registrarMovimientoCompra({
+      id: "comp-" + Date.now(),
+      usuarioId: usuario.id,
+      contenidoId: null,
+      titulo: nombrePlan,
+      tipo: planVip === "anual" ? "Membresía Anual" : "Membresía Mensual",
+      monto: montoPlan,
+      fecha: fechaHoy,
+    });
 
     const usuarioVip = {
       ...usuario,
@@ -675,13 +733,22 @@ export default function Inicio() {
   const temporadaActualObj = detalle?.temporadas?.find(
     (t) => t.numero === temporadaActiva
   );
+
+  const tituloCompradoIndividual = comprasUsuario.some(
+    (c) => c.usuarioId === usuario.id && c.contenidoId === detalle?.id
+  );
+
   const peliculaBloqueadaVip =
     detalle?.tipo === "Película" &&
     detalle?.esEstrenoVip &&
-    !usuario.esPremium;
+    !usuario.esPremium &&
+    !tituloCompradoIndividual;
 
   const serieBloqueadaVip =
-    detalle?.tipo === "Serie" && temporadaActiva > 1 && !usuario.esPremium;
+    detalle?.tipo === "Serie" &&
+    temporadaActiva > 1 &&
+    !usuario.esPremium &&
+    !tituloCompradoIndividual;
 
   const contenidoBloqueadoVip = peliculaBloqueadaVip || serieBloqueadaVip;
 
@@ -1076,6 +1143,7 @@ export default function Inicio() {
                   className="accion-detalle"
                   onClick={() => {
                     if (contenidoBloqueadoVip) {
+                      setCompraIndividual(null);
                       cerrarDetalle();
                       setModalVip(true);
                     } else {
@@ -1100,6 +1168,7 @@ export default function Inicio() {
                   className="accion-detalle"
                   onClick={() => {
                     if (peliculaBloqueadaVip) {
+                      setCompraIndividual(null);
                       cerrarDetalle();
                       setModalVip(true);
                     } else {
@@ -1170,18 +1239,40 @@ export default function Inicio() {
                       Estreno reciente ({detalle.fechaEstreno}):
                     </strong>{" "}
                     Las películas con menos de 8 meses desde su estreno son
-                    exclusivas para perfiles VIP.
+                    exclusivas para perfiles VIP o compra individual.
                   </p>
-                  <button
-                    type="button"
-                    className="cine-boton-crema"
-                    onClick={() => {
-                      cerrarDetalle();
-                      setModalVip(true);
+                  <div
+                    style={{
+                      display: "flex",
+                      gap: "10px",
+                      flexWrap: "wrap",
+                      marginTop: "8px",
                     }}
                   >
-                    ★ Obtener Pase VIP
-                  </button>
+                    <button
+                      type="button"
+                      className="cine-boton-crema"
+                      onClick={() => {
+                        setCompraIndividual(null);
+                        cerrarDetalle();
+                        setModalVip(true);
+                      }}
+                    >
+                      ★ Obtener Pase VIP
+                    </button>
+
+                    <button
+                      type="button"
+                      className="explorar-perfil"
+                      onClick={() => {
+                        setCompraIndividual(detalle);
+                        cerrarDetalle();
+                        setModalVip(true);
+                      }}
+                    >
+                      Comprar película ($79 MXN)
+                    </button>
+                  </div>
                 </div>
               )}
 
@@ -1200,11 +1291,14 @@ export default function Inicio() {
                       }}
                     >
                       {detalle.temporadas.map((temp) => {
-                        const bloqueada = temp.numero > 1 && !usuario.esPremium;
+                        const bloqueada =
+                          temp.numero > 1 &&
+                          !usuario.esPremium &&
+                          !tituloCompradoIndividual;
                         return (
                           <option key={temp.numero} value={temp.numero}>
                             {temp.titulo} ({temp.episodios} eps){" "}
-                            {bloqueada ? "🔒 VIP" : "✓ Gratis"}
+                            {bloqueada ? "🔒 VIP" : "✓ Disponible"}
                           </option>
                         );
                       })}
@@ -1215,19 +1309,41 @@ export default function Inicio() {
                     <div className="temporada-bloqueada-aviso">
                       <p>
                         🔒 <strong>{temporadaActualObj?.titulo}</strong> es
-                        exclusiva para miembros VIP. La Temporada 1 está libre
-                        para todos.
+                        exclusiva para miembros VIP o compra de serie completa.
+                        La Temporada 1 está libre para todos.
                       </p>
-                      <button
-                        type="button"
-                        className="cine-boton-crema"
-                        onClick={() => {
-                          cerrarDetalle();
-                          setModalVip(true);
+                      <div
+                        style={{
+                          display: "flex",
+                          gap: "10px",
+                          flexWrap: "wrap",
+                          marginTop: "8px",
                         }}
                       >
-                        ★ Obtener Pase VIP
-                      </button>
+                        <button
+                          type="button"
+                          className="cine-boton-crema"
+                          onClick={() => {
+                            setCompraIndividual(null);
+                            cerrarDetalle();
+                            setModalVip(true);
+                          }}
+                        >
+                          ★ Obtener Pase VIP
+                        </button>
+
+                        <button
+                          type="button"
+                          className="explorar-perfil"
+                          onClick={() => {
+                            setCompraIndividual(detalle);
+                            cerrarDetalle();
+                            setModalVip(true);
+                          }}
+                        >
+                          Comprar serie ($149 MXN)
+                        </button>
+                      </div>
                     </div>
                   ) : (
                     <div className="lista-episodios">
@@ -1323,7 +1439,10 @@ export default function Inicio() {
         <div
           className="rc-modal-fondo"
           onMouseDown={(e) => {
-            if (e.target === e.currentTarget) setModalVip(false);
+            if (e.target === e.currentTarget) {
+              setModalVip(false);
+              setCompraIndividual(null);
+            }
           }}
         >
           <form className="cine-modal-vip" onSubmit={confirmarMembresia}>
@@ -1331,38 +1450,51 @@ export default function Inicio() {
               type="button"
               className="cerrar-detalle"
               aria-label="Cerrar"
-              onClick={() => setModalVip(false)}
+              onClick={() => {
+                setModalVip(false);
+                setCompraIndividual(null);
+              }}
             >
               ×
             </button>
 
-            <p className="datos-cine">MEMBRESÍA DE CARTELERA</p>
-            <h2>PASE VIP SIN LÍMITES</h2>
+            <p className="datos-cine">
+              {compraIndividual ? "COMPRA INDIVIDUAL" : "MEMBRESÍA DE CARTELERA"}
+            </p>
+            <h2>
+              {compraIndividual
+                ? compraIndividual.titulo.toUpperCase()
+                : "PASE VIP SIN LÍMITES"}
+            </h2>
             <p className="vip-subtitulo">
-              Desbloquea estrenos recientes (&lt; 8 meses), todas las temporadas
-              de series y la personalización completa de tema y fotos para{" "}
-              <strong>{usuario.nombre}</strong>.
+              {compraIndividual
+                ? `Adquiere acceso permanente a este título (${compraIndividual.tipo}) por $${
+                    compraIndividual.tipo === "Serie" ? "149" : "79"
+                  } MXN para ${usuario.nombre}.`
+                : `Desbloquea estrenos recientes (< 8 meses), todas las temporadas de series y la personalización completa de tema y fotos para ${usuario.nombre}.`}
             </p>
 
-            <div className="vip-planes">
-              <button
-                type="button"
-                className={planVip === "mensual" ? "plan-activo" : ""}
-                onClick={() => setPlanVip("mensual")}
-              >
-                <strong>Plan Mensual</strong>
-                <span>$99 MXN / mes</span>
-              </button>
+            {!compraIndividual && (
+              <div className="vip-planes">
+                <button
+                  type="button"
+                  className={planVip === "mensual" ? "plan-activo" : ""}
+                  onClick={() => setPlanVip("mensual")}
+                >
+                  <strong>Plan Mensual</strong>
+                  <span>$99 MXN / mes</span>
+                </button>
 
-              <button
-                type="button"
-                className={planVip === "anual" ? "plan-activo" : ""}
-                onClick={() => setPlanVip("anual")}
-              >
-                <strong>Plan Anual</strong>
-                <span>$899 MXN / año</span>
-              </button>
-            </div>
+                <button
+                  type="button"
+                  className={planVip === "anual" ? "plan-activo" : ""}
+                  onClick={() => setPlanVip("anual")}
+                >
+                  <strong>Plan Anual</strong>
+                  <span>$899 MXN / año</span>
+                </button>
+              </div>
+            )}
 
             <div className="vip-campos">
               <label>
@@ -1418,11 +1550,19 @@ export default function Inicio() {
             )}
 
             <div className="vip-acciones">
-              <button type="button" onClick={() => setModalVip(false)}>
+              <button
+                type="button"
+                onClick={() => {
+                  setModalVip(false);
+                  setCompraIndividual(null);
+                }}
+              >
                 Cancelar
               </button>
               <button type="submit" className="cine-boton-crema">
-                Confirmar y activar VIP
+                {compraIndividual
+                  ? "Confirmar compra"
+                  : "Confirmar y activar VIP"}
               </button>
             </div>
           </form>

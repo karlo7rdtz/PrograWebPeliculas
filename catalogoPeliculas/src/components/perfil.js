@@ -129,6 +129,38 @@ function Perfil() {
     const [procesando, setProcesando] = React.useState(false);
     const [indiceActivo, setIndiceActivo] = React.useState(1);
 
+    const [historialCompras, setHistorialCompras] = React.useState([]);
+    const [cargandoCompras, setCargandoCompras] = React.useState(true);
+
+    React.useEffect(() => {
+        async function cargarHistorial() {
+            setCargandoCompras(true);
+            try {
+                // Cuando Karlo tenga listo el endpoint, este fetch traerá las compras desde MySQL/PostgreSQL
+                const respuesta = await fetch(`http://localhost:3000/api/compras/${perfil.id}`);
+                if (respuesta.ok) {
+                    const datos = await respuesta.json();
+                    setHistorialCompras(Array.isArray(datos) ? datos : []);
+                    setCargandoCompras(false);
+                    return;
+                }
+            } catch {
+                // Si el backend aún no está encendido, usa respaldo local
+            }
+
+            try {
+                const locales = JSON.parse(localStorage.getItem("historialCompras") || "[]");
+                const delPerfil = locales.filter(c => !c.usuarioId || c.usuarioId === perfil.id);
+                setHistorialCompras(delPerfil);
+            } catch {
+                setHistorialCompras([]);
+            }
+            setCargandoCompras(false);
+        }
+
+        cargarHistorial();
+    }, [perfil.id, perfil.esPremium]);
+
     React.useEffect(() => {
         const temaId = perfil.esPremium ? (perfil.tema || "morado-clasico") : "morado-clasico";
         const temaEncontrado = TEMAS_COLOR.find(t => t.id === temaId) || TEMAS_COLOR[0];
@@ -534,6 +566,51 @@ function Perfil() {
                     )
                 )
             )
+        ),
+
+        e(
+            "section",
+            { className: "seccion-reparto" },
+            e("h2", { className: "titulo-seccion" }, "HISTORIAL DE COMPRAS"),
+            cargandoCompras
+                ? e("p", { className: "rueda-descripcion" }, "Cargando historial...")
+                : historialCompras.length === 0
+                    ? e(
+                        "div",
+                        { className: "tarjeta-reparto", style: { justifyContent: "space-between", alignItems: "center", gap: "16px", flexWrap: "wrap" } },
+                        e(
+                            "div",
+                            null,
+                            e("p", { className: "reparto-tipo" }, "SIN MOVIMIENTOS REGISTRADOS"),
+                            e("h3", null, "Aún no tienes compras de películas, series o membresías.")
+                        ),
+                        e("a", { href: "/?vip=1", className: "boton-explorar" }, "EXPLORAR PLANES Y CATÁLOGO")
+                    )
+                    : e(
+                        "div",
+                        { className: "reparto-contenedor" },
+                        historialCompras.map((compra, idx) =>
+                            e(
+                                "article",
+                                { className: "tarjeta-reparto", key: compra.id || idx },
+                                e(
+                                    "div",
+                                    null,
+                                    e(
+                                        "p",
+                                        { className: "reparto-tipo" },
+                                        `${(compra.tipo || "COMPRA").toUpperCase()} · ${compra.fecha || "Fecha reciente"}`
+                                    ),
+                                    e("h3", null, compra.titulo || "Membresía VIP"),
+                                    e(
+                                        "p",
+                                        { className: "rueda-descripcion", style: { marginTop: "6px" } },
+                                        `Total pagado: $${Number(compra.monto || 0).toFixed(2)} MXN`
+                                    )
+                                )
+                            )
+                        )
+                    )
         ),
 
         editando && e(
