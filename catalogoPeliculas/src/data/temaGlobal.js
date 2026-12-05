@@ -125,6 +125,25 @@ export const TEMAS_CATALOGO = {
     textoSuave: "#bac7de",
     sombra: "rgba(6, 11, 19, 0.82)",
   },
+
+  "grafito-roble": {
+    nombre: "Grafito & Roble Pálido",
+    muestras: ["#14110f", "#34312d", "#7e7f83", "#d9c5b2"],
+    fondo: "#14110f",
+    fondoMedio: "#221f1c",
+    panel: "#34312d",
+    tarjeta: "#4a4641",
+    claquetaA: "#7e7f83",
+    claquetaB: "#221f1c",
+    borde: "#7e7f83",
+    acento: "#d9c5b2",
+    acentoSecundario: "#f3f3f4",
+    acentoSuave: "rgba(217, 197, 178, 0.22)",
+    acentoTexto: "#14110f",
+    texto: "#f3f3f4",
+    textoSuave: "#c4bfb9",
+    sombra: "rgba(10, 8, 7, 0.85)",
+  },
 };
 
 export function aplicarTemaCompleto(temaId, esPremium) {
