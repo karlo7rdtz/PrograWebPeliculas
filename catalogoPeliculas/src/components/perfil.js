@@ -1,112 +1,13 @@
+import { TEMAS_CATALOGO, aplicarTemaCompleto } from "../data/temaGlobal.js";
+
 const e = React.createElement;
 
-const TEMAS_COLOR = [
-    {
-        id: "morado-clasico",
-        nombre: "Morado Original (Por defecto)",
-        muestras: ["#1d1428", "#2d1b3d", "#513561", "#e8d2aa"],
-        vars: {
-            fondo: "#1d1428",
-            panel: "#261834",
-            tarjeta: "#312042",
-            borde: "#8a6d96",
-            acento: "#e8d2aa",
-            acentoTexto: "#241332",
-            texto: "#fff6dc",
-            textoSuave: "#cbbdd4"
-        }
-    },
-    {
-        id: "guinda-rosa",
-        nombre: "Guinda & Rosa Ahumado",
-        muestras: ["#160b10", "#2d131e", "#59253a", "#e6c3ce"],
-        vars: {
-            fondo: "#160b10",
-            panel: "#241019",
-            tarjeta: "#331724",
-            borde: "#7d3c54",
-            acento: "#e6c3ce",
-            acentoTexto: "#240d16",
-            texto: "#faedf1",
-            textoSuave: "#cfaab6"
-        }
-    },
-    {
-        id: "bosque-verde",
-        nombre: "Bosque Nocturno",
-        muestras: ["#1a1f16", "#1e3f20", "#345830", "#4a7856"],
-        vars: {
-            fondo: "#1a1f16",
-            panel: "#1e3f20",
-            tarjeta: "#284d2a",
-            borde: "#4a7856",
-            acento: "#b9d9be",
-            acentoTexto: "#132414",
-            texto: "#f1f7f1",
-            textoSuave: "#b6ccb9"
-        }
-    },
-    {
-        id: "khaki-tierra",
-        nombre: "Khaki & Ébano",
-        muestras: ["#12100e", "#30321c", "#4a4b2f", "#6b654b"],
-        vars: {
-            fondo: "#12100e",
-            panel: "#232415",
-            tarjeta: "#30321c",
-            borde: "#6b654b",
-            acento: "#d8cfa8",
-            acentoTexto: "#1c1b10",
-            texto: "#f5f2e6",
-            textoSuave: "#c4be9f"
-        }
-    },
-    {
-        id: "azul-prusia",
-        nombre: "Azul Prusia & Tinta",
-        muestras: ["#0c1821", "#1b2a41", "#324a5f", "#bfd3e6"],
-        vars: {
-            fondo: "#0c1821",
-            panel: "#132234",
-            tarjeta: "#1b2a41",
-            borde: "#324a5f",
-            acento: "#bfd3e6",
-            acentoTexto: "#0c1821",
-            texto: "#eef5fc",
-            textoSuave: "#9fb7cc"
-        }
-    },
-    {
-        id: "vino-adobe",
-        nombre: "Vino & Café Antiguo",
-        muestras: ["#24181a", "#261111", "#544938", "#696246"],
-        vars: {
-            fondo: "#24181a",
-            panel: "#291919",
-            tarjeta: "#362523",
-            borde: "#696246",
-            acento: "#d9ceb0",
-            acentoTexto: "#24181a",
-            texto: "#f6f0e4",
-            textoSuave: "#c4b9a3"
-        }
-    },
-    {
-        id: "prusia-naranja",
-        nombre: "Prusia & Ámbar Suave",
-        muestras: ["#0a111f", "#14213d", "#d9a05b", "#e5e5e5"],
-        vars: {
-            fondo: "#0a111f",
-            panel: "#131f38",
-            tarjeta: "#1b2b4d",
-            borde: "#486296",
-            acento: "#d9a05b",
-            acentoTexto: "#101726",
-            texto: "#f4f6fa",
-            textoSuave: "#c7d0e0"
-        }
-    }
-];
+const TEMAS_COLOR = Object.entries(TEMAS_CATALOGO).map(([id, t]) => ({
+    id,
+    nombre: t.nombre,
+    muestras: t.muestras,
+    vars: t,
+}));
 
 const datosIniciales = {
     id: "perfil-principal",
