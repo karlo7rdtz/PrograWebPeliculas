@@ -169,6 +169,7 @@ export default function Inicio() {
     return !sessionStorage.getItem("tokenSesion");
   });
 
+  // Estados de Login y Registro
   const [perfilSeleccionadoLogin, setPerfilSeleccionadoLogin] = useState(null);
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
@@ -187,6 +188,7 @@ export default function Inicio() {
     return PERFILES_BASE[0];
   });
 
+  // Modal VIP y compras
   const [modalVip, setModalVip] = useState(() => parametros.get("vip") === "1");
   const [planVip, setPlanVip] = useState("mensual");
   const [tarjetaNombre, setTarjetaNombre] = useState("");
@@ -200,6 +202,7 @@ export default function Inicio() {
   const [temporadaActiva, setTemporadaActiva] = useState(1);
   const [episodioReproduciendo, setEpisodioReproduciendo] = useState("");
 
+  // Filtros y catálogo desde Backend
   const [itemsCatalogo, setItemsCatalogo] = useState(catalogo);
   const [genero, setGenero] = useState(parametros.get("genero") || "Todos");
   const [tipo, setTipo] = useState("Todos");
@@ -207,6 +210,7 @@ export default function Inicio() {
   const [vista, setVista] = useState(parametros.get("vista") || "inicio");
   const [seleccionado, setSeleccionado] = useState("shrek2");
 
+  // Actividad persistente en BD
   const [favoritos, setFavoritos] = useState([]);
   const [miLista, setMiLista] = useState([]);
   const [calificaciones, setCalificaciones] = useState({});
@@ -226,6 +230,7 @@ export default function Inicio() {
   const seleccionRef = useRef("shrek2");
   const bloqueoAperturaRef = useRef(false);
 
+  // 1. Cargar perfiles desde PostgreSQL
   useEffect(() => {
     api
       .obtenerPerfiles()
@@ -237,6 +242,7 @@ export default function Inicio() {
       .catch((err) => console.error("Error cargando perfiles:", err));
   }, []);
 
+  // 2. Consultar catálogo filtrado desde PostgreSQL
   useEffect(() => {
     api
       .obtenerCatalogo({ genero, tipo, busqueda })
@@ -246,6 +252,7 @@ export default function Inicio() {
       .catch((err) => console.error("Error cargando catálogo:", err));
   }, [genero, tipo, busqueda]);
 
+  // 3. Cargar favoritos, lista, reseñas y compras del usuario autenticado
   useEffect(() => {
     const token = sessionStorage.getItem("tokenSesion");
     if (!token || !usuario?.id || pantallaPerfiles) return;
@@ -531,7 +538,7 @@ export default function Inicio() {
       .guardarResena(usuario.id, id, valor)
       .then((res) => {
         setCalificaciones(res.calificaciones || {});
-
+        // Refrescar promedio general del catálogo
         api
           .obtenerCatalogo({ genero, tipo, busqueda })
           .then((datos) => {
