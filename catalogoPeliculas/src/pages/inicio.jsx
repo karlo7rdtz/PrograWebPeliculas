@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { catalogo } from "../data/catalogo";
 import { aplicarTemaCompleto } from "../data/temaGlobal";
+import { api } from "../services/api";
 import "../styles/inicio.css";
 import Favoritos from "./favoritos";
 
@@ -23,6 +24,7 @@ const PERFILES_BASE = [
   {
     id: "perfil-principal",
     nombre: "Usuario",
+    email: "usuario@cine.com",
     foto: "/imagenes/perfiles/perfil-defecto.jpg",
     pelicula: "Fantastic Mr. Fox",
     serie: "Avatar The Last Airbender",
@@ -35,6 +37,7 @@ const PERFILES_BASE = [
   {
     id: "perfil-invitado",
     nombre: "Cinéfilo VIP",
+    email: "vip@cine.com",
     foto: "/imagenes/perfiles/FotoPerfil.jpeg",
     pelicula: "Paprika",
     serie: "Breaking Bad",
@@ -46,13 +49,6 @@ const PERFILES_BASE = [
   },
 ];
 
-function normalizar(texto) {
-  return texto
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase();
-}
-
 function leerDatoGuardado(clave, valorInicial) {
   try {
     return JSON.parse(localStorage.getItem(clave)) ?? valorInicial;
@@ -61,26 +57,6 @@ function leerDatoGuardado(clave, valorInicial) {
   }
 }
 
-function leerListaGuardada(clave) {
-  const datos = leerDatoGuardado(clave, []);
-  return Array.isArray(datos)
-    ? datos.filter((dato) => typeof dato === "string")
-    : [];
-}
-
-function leerCalificaciones() {
-  const datos = leerDatoGuardado("peliculas-calificaciones", {});
-  if (!datos || typeof datos !== "object" || Array.isArray(datos)) {
-    return {};
-  }
-  return Object.fromEntries(
-    Object.entries(datos).filter(
-      ([, valor]) => Number.isInteger(valor) && valor >= 1 && valor <= 10
-    )
-  );
-}
-
-// Garantiza que Gratuito tenga perfil-defecto.jpg y VIP tenga FotoPerfil.jpeg (la foca)
 function limpiarPerfil(p) {
   if (!p.esPremium) {
     return {
@@ -97,17 +73,6 @@ function limpiarPerfil(p) {
     ...p,
     foto: esFotoViejaGato ? "/imagenes/perfiles/FotoPerfil.jpeg" : p.foto,
   };
-}
-
-function leerPerfiles() {
-  const guardados = leerDatoGuardado("perfilesUsuarios", null);
-  if (Array.isArray(guardados) && guardados.length > 0) {
-    const limpios = guardados.map(limpiarPerfil);
-    localStorage.setItem("perfilesUsuarios", JSON.stringify(limpios));
-    return limpios;
-  }
-  localStorage.setItem("perfilesUsuarios", JSON.stringify(PERFILES_BASE));
-  return PERFILES_BASE;
 }
 
 function Icono({ nombre }) {
@@ -198,22 +163,28 @@ function centrarTarjeta(carrusel, tarjeta, suave = true) {
 export default function Inicio() {
   const parametros = new URLSearchParams(window.location.search);
 
-  const [perfiles, setPerfiles] = useState(leerPerfiles);
+  const [perfiles, setPerfiles] = useState(PERFILES_BASE);
   const [pantallaPerfiles, setPantallaPerfiles] = useState(() => {
     if (parametros.get("cambiarPerfil") === "1") return true;
-    return !sessionStorage.getItem("sesionIniciada");
+    return !sessionStorage.getItem("tokenSesion");
   });
+
+  const [perfilSeleccionadoLogin, setPerfilSeleccionadoLogin] = useState(null);
+  const [loginEmail, setLoginEmail] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
+  const [errorAuth, setErrorAuth] = useState("");
+
   const [creandoPerfil, setCreandoPerfil] = useState(false);
   const [nuevoNombre, setNuevoNombre] = useState("");
+  const [nuevoEmail, setNuevoEmail] = useState("");
+  const [nuevoPassword, setNuevoPassword] = useState("");
 
   const [usuario, setUsuario] = useState(() => {
     const activo = leerDatoGuardado("perfilUsuario", null);
     if (activo && activo.nombre) {
-      const limpio = limpiarPerfil(activo);
-      localStorage.setItem("perfilUsuario", JSON.stringify(limpio));
-      return limpio;
+      return limpiarPerfil(activo);
     }
-    return leerPerfiles()[0];
+    return PERFILES_BASE[0];
   });
 
   const [modalVip, setModalVip] = useState(() => parametros.get("vip") === "1");
@@ -223,9 +194,78 @@ export default function Inicio() {
   const [tarjetaExp, setTarjetaExp] = useState("");
   const [tarjetaCvv, setTarjetaCvv] = useState("");
   const [errorVip, setErrorVip] = useState("");
+  const [comprasUsuario, setComprasUsuario] = useState([]);
+  const [mensajeCompra, setMensajeCompra] = useState("");
 
   const [temporadaActiva, setTemporadaActiva] = useState(1);
   const [episodioReproduciendo, setEpisodioReproduciendo] = useState("");
+
+  const [itemsCatalogo, setItemsCatalogo] = useState(catalogo);
+  const [genero, setGenero] = useState(parametros.get("genero") || "Todos");
+  const [tipo, setTipo] = useState("Todos");
+  const [busqueda, setBusqueda] = useState(parametros.get("busqueda") || "");
+  const [vista, setVista] = useState(parametros.get("vista") || "inicio");
+  const [seleccionado, setSeleccionado] = useState("shrek2");
+
+  const [favoritos, setFavoritos] = useState([]);
+  const [miLista, setMiLista] = useState([]);
+  const [calificaciones, setCalificaciones] = useState({});
+
+  const [detalle, setDetalle] = useState(() => {
+    const id = new URLSearchParams(window.location.search).get("pelicula");
+    return catalogo.find((contenido) => contenido.id === id) ?? null;
+  });
+  const [animando, setAnimando] = useState(false);
+
+  const carruselRef = useRef(null);
+  const buscadorRef = useRef(null);
+  const dialogoRef = useRef(null);
+  const temporizadorRef = useRef(null);
+  const cuadroRef = useRef(null);
+  const botonAnteriorRef = useRef(null);
+  const seleccionRef = useRef("shrek2");
+  const bloqueoAperturaRef = useRef(false);
+
+  useEffect(() => {
+    api
+      .obtenerPerfiles()
+      .then((lista) => {
+        if (Array.isArray(lista) && lista.length > 0) {
+          setPerfiles(lista.map(limpiarPerfil));
+        }
+      })
+      .catch((err) => console.error("Error cargando perfiles:", err));
+  }, []);
+
+  useEffect(() => {
+    api
+      .obtenerCatalogo({ genero, tipo, busqueda })
+      .then((datos) => {
+        setItemsCatalogo(datos);
+      })
+      .catch((err) => console.error("Error cargando catálogo:", err));
+  }, [genero, tipo, busqueda]);
+
+  useEffect(() => {
+    const token = sessionStorage.getItem("tokenSesion");
+    if (!token || !usuario?.id || pantallaPerfiles) return;
+
+    api
+      .obtenerActividad(usuario.id)
+      .then((act) => {
+        setFavoritos(act.favoritos || []);
+        setMiLista(act.miLista || []);
+        setCalificaciones(act.calificaciones || {});
+      })
+      .catch((err) => console.error("Error cargando actividad:", err));
+
+    api
+      .obtenerCompras(usuario.id)
+      .then((compras) => {
+        setComprasUsuario(Array.isArray(compras) ? compras : []);
+      })
+      .catch((err) => console.error("Error cargando compras:", err));
+  }, [usuario?.id, pantallaPerfiles]);
 
   useEffect(() => {
     if (pantallaPerfiles) {
@@ -235,55 +275,46 @@ export default function Inicio() {
     }
   }, [usuario.tema, usuario.esPremium, pantallaPerfiles]);
 
-  useEffect(() => {
-    function actualizarUsuario() {
-      const actualizado = leerDatoGuardado("perfilUsuario", null);
-      if (actualizado && actualizado.nombre) {
-        setUsuario(limpiarPerfil(actualizado));
-        setPerfiles(leerPerfiles());
-      }
-    }
-    window.addEventListener("pageshow", actualizarUsuario);
-    window.addEventListener("storage", actualizarUsuario);
-    return () => {
-      window.removeEventListener("pageshow", actualizarUsuario);
-      window.removeEventListener("storage", actualizarUsuario);
-    };
-  }, []);
-
-  function seleccionarPerfil(perfilElegido) {
-    const limpio = limpiarPerfil(perfilElegido);
-    localStorage.setItem("perfilUsuario", JSON.stringify(limpio));
-    sessionStorage.setItem("sesionIniciada", "1");
-    setUsuario(limpio);
-    setPantallaPerfiles(false);
-    if (window.location.search.includes("cambiarPerfil")) {
-      window.history.replaceState({}, "", "/");
-    }
+  function iniciarSesionConPerfil(e) {
+    e.preventDefault();
+    setErrorAuth("");
+    api
+      .login(loginEmail, loginPassword)
+      .then(({ usuario: userAuth, token }) => {
+        const limpio = limpiarPerfil(userAuth);
+        sessionStorage.setItem("tokenSesion", token);
+        sessionStorage.setItem("sesionIniciada", "1");
+        localStorage.setItem("perfilUsuario", JSON.stringify(limpio));
+        setUsuario(limpio);
+        setPerfilSeleccionadoLogin(null);
+        setLoginPassword("");
+        setPantallaPerfiles(false);
+        if (window.location.search.includes("cambiarPerfil")) {
+          window.history.replaceState({}, "", "/");
+        }
+      })
+      .catch((err) => setErrorAuth(err.message));
   }
 
   function crearNuevoPerfil(e) {
     e.preventDefault();
-    const limpio = nuevoNombre.trim();
-    if (!limpio) return;
-    const creado = {
-      id: "perfil-" + Date.now(),
-      nombre: limpio,
-      foto: "/imagenes/perfiles/perfil-defecto.jpg",
-      pelicula: "Shrek 2",
-      serie: "Avatar The Last Airbender",
-      esPremium: false,
-      tema: "morado-clasico",
-      imagenFavoritos: "/imagenes/perfiles/Favoritos.jpeg",
-      imagenLista: "/imagenes/perfiles/Lista.jpeg",
-      imagenResenas: "/imagenes/perfiles/Reseñas.jpeg",
-    };
-    const actualizada = [...perfiles, creado];
-    setPerfiles(actualizada);
-    localStorage.setItem("perfilesUsuarios", JSON.stringify(actualizada));
-    setNuevoNombre("");
-    setCreandoPerfil(false);
-    seleccionarPerfil(creado);
+    setErrorAuth("");
+    api
+      .registro(nuevoNombre, nuevoEmail, nuevoPassword)
+      .then(({ usuario: userCreado, token }) => {
+        const limpio = limpiarPerfil(userCreado);
+        sessionStorage.setItem("tokenSesion", token);
+        sessionStorage.setItem("sesionIniciada", "1");
+        localStorage.setItem("perfilUsuario", JSON.stringify(limpio));
+        setPerfiles((prev) => [...prev, limpio]);
+        setUsuario(limpio);
+        setNuevoNombre("");
+        setNuevoEmail("");
+        setNuevoPassword("");
+        setCreandoPerfil(false);
+        setPantallaPerfiles(false);
+      })
+      .catch((err) => setErrorAuth(err.message));
   }
 
   function confirmarMembresia(e) {
@@ -306,98 +337,69 @@ export default function Inicio() {
       return;
     }
 
-    const usuarioVip = {
-      ...usuario,
-      esPremium: true,
-      foto: "/imagenes/perfiles/FotoPerfil.jpeg",
-    };
-    const listaActualizada = perfiles.map((p) =>
-      p.id === usuarioVip.id ? usuarioVip : p
-    );
+    const tipoMembresia =
+      planVip === "mensual" ? "Membresía Mensual" : "Membresía Anual";
+    const monto = planVip === "mensual" ? 99 : 899;
 
-    localStorage.setItem("perfilUsuario", JSON.stringify(usuarioVip));
-    localStorage.setItem("perfilesUsuarios", JSON.stringify(listaActualizada));
-    setUsuario(usuarioVip);
-    setPerfiles(listaActualizada);
-    setModalVip(false);
-    setErrorVip("");
-    if (window.location.search.includes("vip")) {
-      window.history.replaceState({}, "", "/");
-    }
+    api
+      .registrarCompra({
+        usuarioId: usuario.id,
+        contenidoId: null,
+        titulo: `${tipoMembresia} VIP`,
+        tipo: tipoMembresia,
+        monto,
+      })
+      .then(({ compra, usuario: userVip }) => {
+        if (userVip) {
+          const limpio = limpiarPerfil(userVip);
+          localStorage.setItem("perfilUsuario", JSON.stringify(limpio));
+          setUsuario(limpio);
+          setPerfiles((prev) =>
+            prev.map((p) => (p.id === limpio.id ? limpio : p))
+          );
+        }
+        if (compra) {
+          setComprasUsuario((prev) => [compra, ...prev]);
+        }
+        setModalVip(false);
+        setErrorVip("");
+        if (window.location.search.includes("vip")) {
+          window.history.replaceState({}, "", "/");
+        }
+      })
+      .catch((err) => setErrorVip(err.message));
   }
 
-  const [genero, setGenero] = useState(parametros.get("genero") || "Todos");
-  const [tipo, setTipo] = useState("Todos");
-  const [busqueda, setBusqueda] = useState(parametros.get("busqueda") || "");
-  const [vista, setVista] = useState(parametros.get("vista") || "inicio");
-  const [seleccionado, setSeleccionado] = useState("shrek2");
+  function comprarTituloIndividual(contenido) {
+    setMensajeCompra("");
+    const esSerie = contenido.tipo === "Serie";
+    api
+      .registrarCompra({
+        usuarioId: usuario.id,
+        contenidoId: contenido.id,
+        titulo: contenido.titulo,
+        tipo: esSerie ? "Serie completa" : "Película individual",
+        monto: esSerie ? 129 : 49,
+      })
+      .then(({ compra }) => {
+        if (compra) {
+          setComprasUsuario((prev) => [compra, ...prev]);
+          setMensajeCompra(`¡Compra confirmada! Ya tienes acceso permanente a "${contenido.titulo}".`);
+        }
+      })
+      .catch((err) => setMensajeCompra(`Error: ${err.message}`));
+  }
 
-  const [favoritos, setFavoritos] = useState(() =>
-    leerListaGuardada("peliculas-favoritas")
-  );
-  const [miLista, setMiLista] = useState(() =>
-    leerListaGuardada("peliculas-mi-lista")
-  );
-  const [calificaciones, setCalificaciones] = useState(leerCalificaciones);
-
-  const [detalle, setDetalle] = useState(() => {
-    const id = new URLSearchParams(window.location.search).get("pelicula");
-    return catalogo.find((contenido) => contenido.id === id) ?? null;
-  });
-  const [animando, setAnimando] = useState(false);
-
-  const carruselRef = useRef(null);
-  const buscadorRef = useRef(null);
-  const dialogoRef = useRef(null);
-  const temporizadorRef = useRef(null);
-  const cuadroRef = useRef(null);
-  const botonAnteriorRef = useRef(null);
-  const seleccionRef = useRef("shrek2");
-  const bloqueoAperturaRef = useRef(false);
-
-  const visibles = catalogo.filter((contenido) => {
-    const coincideGenero =
-      genero === "Todos" || contenido.generos.includes(genero);
-    const coincideTipo = tipo === "Todos" || contenido.tipo === tipo;
-    const coincideBusqueda = normalizar(contenido.titulo).includes(
-      normalizar(busqueda.trim())
-    );
-    return coincideGenero && coincideTipo && coincideBusqueda;
-  });
-
+  const visibles = itemsCatalogo;
   const firmaVisibles = visibles.map((c) => c.id).join("|");
-  const activa =
-    visibles.find((c) => c.id === seleccionado) ?? visibles[0];
+  const activa = visibles.find((c) => c.id === seleccionado) ?? visibles[0];
   const indiceActivo = visibles.findIndex((c) => c.id === activa?.id);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem("peliculas-favoritas", JSON.stringify(favoritos));
-    } catch {}
-  }, [favoritos]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem("peliculas-mi-lista", JSON.stringify(miLista));
-    } catch {}
-  }, [miLista]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(
-        "peliculas-calificaciones",
-        JSON.stringify(calificaciones)
-      );
-    } catch {}
-  }, [calificaciones]);
 
   useEffect(() => {
     const carrusel = carruselRef.current;
     if (!carrusel) return;
 
-    const tarjetas = Array.from(
-      carrusel.querySelectorAll("[data-contenido]")
-    );
+    const tarjetas = Array.from(carrusel.querySelectorAll("[data-contenido]"));
     const objetivo =
       tarjetas.find(
         (tarjeta) => tarjeta.dataset.contenido === seleccionRef.current
@@ -432,6 +434,7 @@ export default function Inicio() {
     if (detalle) {
       setTemporadaActiva(1);
       setEpisodioReproduciendo("");
+      setMensajeCompra("");
       if (!dialogoRef.current?.open) {
         dialogoRef.current?.showModal();
       }
@@ -510,35 +513,36 @@ export default function Inicio() {
   }
 
   function alternarFavorito(id) {
-    setFavoritos((actuales) =>
-      actuales.includes(id)
-        ? actuales.filter((actual) => actual !== id)
-        : [...actuales, id]
-    );
+    api
+      .toggleFavorito(usuario.id, id)
+      .then((res) => setFavoritos(res.favoritos || []))
+      .catch((err) => console.error("Error al actualizar favorito:", err));
   }
 
   function alternarMiLista(id) {
-    setMiLista((actuales) =>
-      actuales.includes(id)
-        ? actuales.filter((actual) => actual !== id)
-        : [...actuales, id]
-    );
+    api
+      .toggleMiLista(usuario.id, id)
+      .then((res) => setMiLista(res.miLista || []))
+      .catch((err) => console.error("Error al actualizar mi lista:", err));
   }
 
   function calificarContenido(id, valor) {
-    setCalificaciones((actuales) => {
-      const siguientes = { ...actuales };
-      if (valor === "") {
-        delete siguientes[id];
-      } else {
-        const puntuacion = Number(valor);
-        if (!Number.isInteger(puntuacion) || puntuacion < 1 || puntuacion > 10) {
-          return actuales;
-        }
-        siguientes[id] = puntuacion;
-      }
-      return siguientes;
-    });
+    api
+      .guardarResena(usuario.id, id, valor)
+      .then((res) => {
+        setCalificaciones(res.calificaciones || {});
+
+        api
+          .obtenerCatalogo({ genero, tipo, busqueda })
+          .then((datos) => {
+            setItemsCatalogo(datos);
+            const actualizado = datos.find((c) => c.id === id);
+            if (actualizado && detalle?.id === id) {
+              setDetalle(actualizado);
+            }
+          });
+      })
+      .catch((err) => console.error("Error al calificar:", err));
   }
 
   function abrirDetalle(contenido, boton) {
@@ -600,7 +604,13 @@ export default function Inicio() {
                   key={p.id}
                   type="button"
                   className="cine-perfil-tarjeta"
-                  onClick={() => seleccionarPerfil(p)}
+                  onClick={() => {
+                    setCreandoPerfil(false);
+                    setErrorAuth("");
+                    setPerfilSeleccionadoLogin(p);
+                    setLoginEmail(p.email || "");
+                    setLoginPassword("");
+                  }}
                 >
                   <div className="cine-perfil-marco">
                     <img
@@ -626,20 +636,67 @@ export default function Inicio() {
             <button
               type="button"
               className="cine-perfil-tarjeta cine-perfil-agregar"
-              onClick={() => setCreandoPerfil(true)}
+              onClick={() => {
+                setPerfilSeleccionadoLogin(null);
+                setErrorAuth("");
+                setCreandoPerfil(true);
+              }}
             >
               <div className="cine-perfil-marco cine-perfil-mas">+</div>
               <strong>Nuevo perfil</strong>
-              <small>Colorimetría e ícono base</small>
+              <small>Registrar cuenta</small>
             </button>
           </div>
 
+          {perfilSeleccionadoLogin && (
+            <form className="cine-perfil-form" onSubmit={iniciarSesionConPerfil}>
+              <h2>Iniciar sesión como {perfilSeleccionadoLogin.nombre}</h2>
+              <p className="cine-perfil-nota">
+                Contraseña por defecto de cuentas base: <strong>123456</strong>
+              </p>
+
+              <label>
+                <span>Correo electrónico</span>
+                <input
+                  type="email"
+                  value={loginEmail}
+                  onChange={(e) => setLoginEmail(e.target.value)}
+                  required
+                />
+              </label>
+
+              <label>
+                <span>Contraseña</span>
+                <input
+                  type="password"
+                  placeholder="Ingresa tu contraseña"
+                  value={loginPassword}
+                  onChange={(e) => setLoginPassword(e.target.value)}
+                  required
+                />
+              </label>
+
+              {errorAuth && <p className="vip-error">{errorAuth}</p>}
+
+              <div className="cine-perfil-form-acciones">
+                <button
+                  type="button"
+                  onClick={() => setPerfilSeleccionadoLogin(null)}
+                >
+                  Cancelar
+                </button>
+                <button type="submit" className="cine-boton-crema">
+                  Ingresar
+                </button>
+              </div>
+            </form>
+          )}
+
           {creandoPerfil && (
             <form className="cine-perfil-form" onSubmit={crearNuevoPerfil}>
-              <h2>Crear espectador</h2>
+              <h2>Crear cuenta nueva</h2>
               <p className="cine-perfil-nota">
-                Se creará con el ícono y la colorimetría por defecto. Podrás
-                personalizarlo desde tu perfil al activar VIP.
+                Se guardará en PostgreSQL con contraseña cifrada.
               </p>
 
               <label>
@@ -647,12 +704,37 @@ export default function Inicio() {
                 <input
                   type="text"
                   maxLength={25}
-                  placeholder="Ej. Citlali"
+                  placeholder="Ej. Karlo"
                   value={nuevoNombre}
                   onChange={(e) => setNuevoNombre(e.target.value)}
                   required
                 />
               </label>
+
+              <label>
+                <span>Correo electrónico</span>
+                <input
+                  type="email"
+                  placeholder="karlo@cine.com"
+                  value={nuevoEmail}
+                  onChange={(e) => setNuevoEmail(e.target.value)}
+                  required
+                />
+              </label>
+
+              <label>
+                <span>Contraseña (mínimo 6 caracteres)</span>
+                <input
+                  type="password"
+                  minLength={6}
+                  placeholder="••••••"
+                  value={nuevoPassword}
+                  onChange={(e) => setNuevoPassword(e.target.value)}
+                  required
+                />
+              </label>
+
+              {errorAuth && <p className="vip-error">{errorAuth}</p>}
 
               <div className="cine-perfil-form-acciones">
                 <button
@@ -662,7 +744,7 @@ export default function Inicio() {
                   Cancelar
                 </button>
                 <button type="submit" className="cine-boton-crema">
-                  Entrar
+                  Registrar y entrar
                 </button>
               </div>
             </form>
@@ -675,13 +757,27 @@ export default function Inicio() {
   const temporadaActualObj = detalle?.temporadas?.find(
     (t) => t.numero === temporadaActiva
   );
+
+  const compradoIndividual = Boolean(
+    detalle &&
+      comprasUsuario.some(
+        (c) =>
+          c.titulo?.toLowerCase() === detalle.titulo?.toLowerCase() &&
+          (c.tipo === "Película individual" || c.tipo === "Serie completa")
+      )
+  );
+
   const peliculaBloqueadaVip =
     detalle?.tipo === "Película" &&
     detalle?.esEstrenoVip &&
-    !usuario.esPremium;
+    !usuario.esPremium &&
+    !compradoIndividual;
 
   const serieBloqueadaVip =
-    detalle?.tipo === "Serie" && temporadaActiva > 1 && !usuario.esPremium;
+    detalle?.tipo === "Serie" &&
+    temporadaActiva > 1 &&
+    !usuario.esPremium &&
+    !compradoIndividual;
 
   const contenidoBloqueadoVip = peliculaBloqueadaVip || serieBloqueadaVip;
 
@@ -773,8 +869,11 @@ export default function Inicio() {
 
           <button
             type="button"
-            onClick={() => setPantallaPerfiles(true)}
-            title="Cambiar de perfil"
+            onClick={() => {
+              sessionStorage.removeItem("tokenSesion");
+              setPantallaPerfiles(true);
+            }}
+            title="Cerrar sesión / Cambiar de perfil"
           >
             <span className="cine-icono" aria-hidden="true">
               ⇄
@@ -1060,6 +1159,7 @@ export default function Inicio() {
               <p className="datos-cine">
                 {detalle.anio} / {detalle.tipo}
                 {detalle.esEstrenoVip && " · ★ ESTRENO VIP"}
+                {compradoIndividual && " · ✓ COMPRADO"}
               </p>
 
               <h2 id="detalle-titulo">{detalle.titulo}</h2>
@@ -1095,26 +1195,22 @@ export default function Inicio() {
                   </span>
                 </button>
 
-                <button
-                  type="button"
-                  className="accion-detalle"
-                  onClick={() => {
-                    if (peliculaBloqueadaVip) {
-                      cerrarDetalle();
-                      setModalVip(true);
-                    } else {
-                      setTemporadaActiva(1);
-                      setEpisodioReproduciendo(
-                        `Iniciando ${detalle.titulo} desde el principio...`
-                      );
-                    }
-                  }}
-                >
-                  <span className="accion-circulo" aria-hidden="true">
-                    ↺
-                  </span>
-                  <span>Desde el inicio</span>
-                </button>
+                {!compradoIndividual && (
+                  <button
+                    type="button"
+                    className="accion-detalle"
+                    onClick={() => comprarTituloIndividual(detalle)}
+                  >
+                    <span className="accion-circulo" aria-hidden="true">
+                      $
+                    </span>
+                    <span>
+                      {detalle.tipo === "Serie"
+                        ? "Comprar serie ($129)"
+                        : "Comprar película ($49)"}
+                    </span>
+                  </button>
+                )}
 
                 <button
                   type="button"
@@ -1153,6 +1249,12 @@ export default function Inicio() {
                 </button>
               </div>
 
+              {mensajeCompra && (
+                <p className="cine-banner-reproduccion" role="status">
+                  {mensajeCompra}
+                </p>
+              )}
+
               {episodioReproduciendo && (
                 <p className="cine-banner-reproduccion" role="status">
                   🎬 {episodioReproduciendo}
@@ -1169,8 +1271,7 @@ export default function Inicio() {
                     <strong>
                       Estreno reciente ({detalle.fechaEstreno}):
                     </strong>{" "}
-                    Las películas con menos de 8 meses desde su estreno son
-                    exclusivas para perfiles VIP.
+                    Cómprala individualmente por $49 MXN o activa el Pase VIP.
                   </p>
                   <button
                     type="button"
@@ -1200,11 +1301,14 @@ export default function Inicio() {
                       }}
                     >
                       {detalle.temporadas.map((temp) => {
-                        const bloqueada = temp.numero > 1 && !usuario.esPremium;
+                        const bloqueada =
+                          temp.numero > 1 &&
+                          !usuario.esPremium &&
+                          !compradoIndividual;
                         return (
                           <option key={temp.numero} value={temp.numero}>
                             {temp.titulo} ({temp.episodios} eps){" "}
-                            {bloqueada ? "🔒 VIP" : "✓ Gratis"}
+                            {bloqueada ? "🔒 VIP" : "✓ Disponible"}
                           </option>
                         );
                       })}
@@ -1215,8 +1319,7 @@ export default function Inicio() {
                     <div className="temporada-bloqueada-aviso">
                       <p>
                         🔒 <strong>{temporadaActualObj?.titulo}</strong> es
-                        exclusiva para miembros VIP. La Temporada 1 está libre
-                        para todos.
+                        exclusiva para miembros VIP o compra de serie completa.
                       </p>
                       <button
                         type="button"
@@ -1290,7 +1393,7 @@ export default function Inicio() {
                   </span>
                 </div>
 
-                <small>Se guarda automáticamente en este navegador.</small>
+                <small>Se guarda en PostgreSQL para tu usuario.</small>
               </div>
             </div>
 

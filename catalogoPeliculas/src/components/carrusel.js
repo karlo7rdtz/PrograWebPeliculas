@@ -87,11 +87,6 @@ const generosBuscador = [
         return diferencia;
     }
 
-
-    // =============================================
-    // CREAR LAS TARJETAS DE GÉNEROS
-    // =============================================
-
     const tarjetas = generosBuscador.map(
         (genero, indice) => {
 
@@ -106,14 +101,12 @@ const generosBuscador = [
                 `Seleccionar género ${genero.nombre}`
             );
 
-            // NOMBRE DEL GÉNERO
             const texto = document.createElement("span");
 
             texto.textContent = genero.nombre;
 
             boton.appendChild(texto);
 
-            // IMAGEN DE FONDO DEL GÉNERO
             boton.style.backgroundImage = `
                 linear-gradient(
                     90deg,
